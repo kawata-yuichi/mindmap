@@ -43,4 +43,19 @@ describe('MindmapEditor keyboard', () => {
     await userEvent.keyboard('?');
     expect(await findByRole('dialog')).toBeInTheDocument();
   });
+
+  it('Cmd+E exports and shows the written path', async () => {
+    useMindmapStore.setState({ selectedId: 'root', editingId: null });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ path: '/repo/requirements.md' }), { status: 200 }),
+      ),
+    );
+    const { findByRole } = render(<MindmapEditor />);
+    await userEvent.keyboard('{Meta>}e{/Meta}');
+    expect(await findByRole('status')).toHaveTextContent(/requirements\.md/);
+    vi.unstubAllGlobals();
+  });
 });
