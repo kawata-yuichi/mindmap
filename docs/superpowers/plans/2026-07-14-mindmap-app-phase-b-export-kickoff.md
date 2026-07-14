@@ -402,14 +402,21 @@ git commit -m "feat: Cmd/Ctrl+E で requirements.md を出力し結果を表示"
 Run: `sed -n '1,20p' .claude/commands/kickoff.md`
 Expected: タイトル行の直後に「## 事前入力（`requirements.md` があれば最優先で実施）」節が表示される。
 
-- [ ] **Step 3: Commit**
+- [ ] **Step 3: base~ 原本にも同じ拡張を反映（ユーザー承認済み）**
+
+実プロジェクトがコピーする base~ 原本にも同じ節を反映する。`~/Desktop/base-of-new-project/.claude/commands/kickoff.md` に、Step 1 と同一の「## 事前入力（`requirements.md` があれば最優先で実施）」節を、タイトル行の直後に挿入する（内容は本 repo のものと完全一致させる）。
+
+Run（反映確認）: `sed -n '1,20p' ~/Desktop/base-of-new-project/.claude/commands/kickoff.md`
+Expected: タイトル直後に同じ「## 事前入力…」節が表示される。
+
+> リポジトリ外のため git 管理対象外。コミットは本 repo の `.claude/commands/kickoff.md` のみ。
+
+- [ ] **Step 4: Commit（本 repo 分）**
 
 ```bash
 git add .claude/commands/kickoff.md
 git commit -m "docs: /kickoff に requirements.md 事前入力ステップを追加"
 ```
-
-> **実装時の確認事項（人間へ）:** 実プロジェクトがコピーする base~ 原本（`~/Desktop/base-of-new-project/.claude/commands/kickoff.md`）にも同じ拡張を反映するか。リポジトリ外のため、着手前にユーザーへ確認してから行う。
 
 ---
 
