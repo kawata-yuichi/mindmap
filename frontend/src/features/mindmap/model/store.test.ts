@@ -115,4 +115,27 @@ describe('useMindmapStore', () => {
     expect(st.doc.nodes[st.selectedId]).toBeDefined();
     expect(st.editingId).toBeNull();
   });
+
+  it('aiSuggest stages ai children and acceptStaged clears their origin', () => {
+    useMindmapStore.setState({ selectedId: 'a' });
+    useMindmapStore.getState().aiSuggest({ suggestions: [{ text: 'X' }] });
+    const st = useMindmapStore.getState();
+    expect(st.stagedIds).toHaveLength(1);
+    expect(st.doc.nodes[st.stagedIds[0]].origin).toBe('ai');
+    useMindmapStore.getState().acceptStaged();
+    const st2 = useMindmapStore.getState();
+    expect(st2.stagedIds).toHaveLength(0);
+    const child = st2.doc.nodes.a.childrenIds[0];
+    expect(st2.doc.nodes[child].origin).toBeUndefined();
+  });
+
+  it('rejectStaged removes staged nodes', () => {
+    useMindmapStore.setState({ selectedId: 'a' });
+    useMindmapStore.getState().aiSuggest({ suggestions: [{ text: 'X' }, { text: 'Y' }] });
+    const ids = useMindmapStore.getState().stagedIds;
+    useMindmapStore.getState().rejectStaged();
+    const st = useMindmapStore.getState();
+    expect(st.stagedIds).toHaveLength(0);
+    ids.forEach((id) => expect(st.doc.nodes[id]).toBeUndefined());
+  });
 });

@@ -6,6 +6,7 @@ import {
   editText,
   editNote,
   setStatus,
+  setOrigin,
   deleteNode,
   moveUp,
   moveDown,
@@ -106,5 +107,13 @@ describe('tree-ops', () => {
     const d = toggleCollapse(baseDoc(), 'a');
     expect(d.nodes.a.collapsed).toBe(true);
     expect(toggleCollapse(d, 'a').nodes.a.collapsed).toBe(false);
+  });
+
+  it('setOrigin sets and clears the origin field immutably', () => {
+    const input = baseDoc();
+    const d = setOrigin(input, 'a', 'ai');
+    expect(d.nodes.a.origin).toBe('ai');
+    expect(input.nodes.a.origin).toBeUndefined();
+    expect(setOrigin(d, 'a', undefined).nodes.a.origin).toBeUndefined();
   });
 });

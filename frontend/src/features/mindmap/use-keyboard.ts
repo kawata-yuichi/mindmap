@@ -10,9 +10,10 @@ interface Callbacks {
   onExport: () => void;
 }
 
-export function useKeyboard(cb: Callbacks): void {
+export function useKeyboard(cb: Callbacks, enabled = true): void {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (!enabled) return; // モーダル（パレット/ヘルプ）表示中は背後のマップを操作しない
       const { editingId, doc } = useMindmapStore.getState();
       // editingId が doc 上に存在しない（空振り作成や undo で消えた等）場合は
       // NodeCard の input が描画されないため、nav 扱いにしてキー入力を止めない
@@ -44,5 +45,5 @@ export function useKeyboard(cb: Callbacks): void {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [cb]);
+  }, [cb, enabled]);
 }

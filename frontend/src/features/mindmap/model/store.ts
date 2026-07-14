@@ -6,6 +6,7 @@ import * as sel from './selectors';
 import { initHistory, pushHistory, undo as histUndo, redo as histRedo } from './history';
 import { newId } from '@/lib/id';
 import { type MindmapState, emptyDoc } from './store-types';
+import { createAiActions } from './store-ai';
 
 export const useMindmapStore = create<MindmapState>((set, get) => {
   // doc を更新し履歴に積む共通処理（no-op な doc 変更は履歴に積まない）
@@ -27,7 +28,10 @@ export const useMindmapStore = create<MindmapState>((set, get) => {
     selectedId: 'root',
     editingId: null,
     selection: [],
+    stagedIds: [],
     history: initHistory(emptyDoc),
+
+    ...createAiActions(get, set, commit),
 
     loadDoc: (doc) =>
       set({
@@ -35,6 +39,7 @@ export const useMindmapStore = create<MindmapState>((set, get) => {
         selectedId: doc.rootId,
         editingId: null,
         selection: [],
+        stagedIds: [],
         history: initHistory(doc),
       }),
 

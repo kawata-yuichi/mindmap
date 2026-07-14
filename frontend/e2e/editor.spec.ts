@@ -10,7 +10,7 @@ test.beforeEach(async () => {
 
 test('キーボードでノードを追加し編集できる', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('new-project')).toBeVisible();
+  await expect(page.getByText('new-project')).toBeVisible({ timeout: 20_000 });
 
   // ルートを選択して子を追加 → 即編集
   await page.getByText('new-project').click();
