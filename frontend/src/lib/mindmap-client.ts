@@ -21,3 +21,13 @@ export async function saveDoc(doc: MindmapDoc): Promise<void> {
   });
   if (!res.ok) throw new Error(`saveDoc failed: ${res.status}`);
 }
+
+export async function exportDoc(doc: MindmapDoc): Promise<{ path: string }> {
+  const res = await fetch('/api/export', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(doc),
+  });
+  if (!res.ok) throw new Error(`exportDoc failed: ${res.status}`);
+  return (await res.json()) as { path: string };
+}
