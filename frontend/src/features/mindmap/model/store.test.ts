@@ -4,7 +4,9 @@ import type { MindmapDoc } from './types';
 
 function doc(): MindmapDoc {
   return {
-    version: 1, projectName: 't', rootId: 'root',
+    version: 1,
+    projectName: 't',
+    rootId: 'root',
     nodes: {
       root: { id: 'root', text: 'r', parentId: null, childrenIds: ['a', 'b'], status: 'todo' },
       a: { id: 'a', text: 'A', parentId: 'root', childrenIds: [], status: 'todo' },

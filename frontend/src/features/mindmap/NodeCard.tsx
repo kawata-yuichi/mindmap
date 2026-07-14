@@ -5,7 +5,15 @@ import type { FlowNodeData } from './layout';
 import { useMindmapStore } from './model/store';
 import styles from './NodeCard.module.css';
 
-export function NodeCard({ id, data, selected }: { id: string; data: FlowNodeData; selected: boolean }) {
+export function NodeCard({
+  id,
+  data,
+  selected,
+}: {
+  id: string;
+  data: FlowNodeData;
+  selected: boolean;
+}) {
   const editingId = useMindmapStore((s) => s.editingId);
   const commitEdit = useMindmapStore((s) => s.commitEdit);
   const editing = editingId === id;
@@ -23,10 +31,18 @@ export function NodeCard({ id, data, selected }: { id: string; data: FlowNodeDat
   }
 
   useEffect(() => {
-    if (editing) { ref.current?.focus(); ref.current?.select(); }
+    if (editing) {
+      ref.current?.focus();
+      ref.current?.select();
+    }
   }, [editing]);
 
-  const cls = [styles.card, styles[data.status], selected ? styles.selected : '', data.origin === 'ai' ? styles.ai : ''].join(' ');
+  const cls = [
+    styles.card,
+    styles[data.status],
+    selected ? styles.selected : '',
+    data.origin === 'ai' ? styles.ai : '',
+  ].join(' ');
 
   return (
     <div className={cls}>
@@ -38,12 +54,18 @@ export function NodeCard({ id, data, selected }: { id: string; data: FlowNodeDat
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === 'Escape') { e.stopPropagation(); commitEdit(text); }
+            if (e.key === 'Enter' || e.key === 'Escape') {
+              e.stopPropagation();
+              commitEdit(text);
+            }
           }}
           onBlur={() => commitEdit(text)}
         />
       ) : (
-        <span>{data.collapsed && data.hasChildren ? '▸ ' : ''}{data.label}</span>
+        <span>
+          {data.collapsed && data.hasChildren ? '▸ ' : ''}
+          {data.label}
+        </span>
       )}
       <Handle type="source" position={Position.Right} />
     </div>

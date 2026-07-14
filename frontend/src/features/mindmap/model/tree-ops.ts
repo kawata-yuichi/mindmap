@@ -21,7 +21,12 @@ export function addChild(doc: MindmapDoc, parentId: string, newId: string, text 
   return d;
 }
 
-export function addSibling(doc: MindmapDoc, targetId: string, newId: string, text = ''): MindmapDoc {
+export function addSibling(
+  doc: MindmapDoc,
+  targetId: string,
+  newId: string,
+  text = '',
+): MindmapDoc {
   const target = doc.nodes[targetId];
   if (!target || target.parentId === null) return doc;
   const d = clone(doc);

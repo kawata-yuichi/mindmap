@@ -2,7 +2,7 @@ import type { MindmapDoc, MindNode } from './types';
 
 export function getParent(doc: MindmapDoc, id: string): MindNode | null {
   const p = doc.nodes[id]?.parentId;
-  return p ? doc.nodes[p] ?? null : null;
+  return p ? (doc.nodes[p] ?? null) : null;
 }
 
 function siblingAt(doc: MindmapDoc, id: string, delta: number): string | null {

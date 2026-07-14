@@ -14,7 +14,11 @@ export interface LaidOutNode {
   position: { x: number; y: number };
   data: FlowNodeData;
 }
-export interface LaidOutEdge { id: string; source: string; target: string; }
+export interface LaidOutEdge {
+  id: string;
+  source: string;
+  target: string;
+}
 
 const NODE_W = 220;
 const NODE_H = 48;

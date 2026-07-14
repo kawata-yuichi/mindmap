@@ -3,7 +3,13 @@ import type { MindmapDoc } from './types';
 import type { ActionId } from '../keymap';
 import * as ops from './tree-ops';
 import * as sel from './selectors';
-import { type History, initHistory, pushHistory, undo as histUndo, redo as histRedo } from './history';
+import {
+  type History,
+  initHistory,
+  pushHistory,
+  undo as histUndo,
+  redo as histRedo,
+} from './history';
 import { newId } from '@/lib/id';
 
 interface State {
@@ -13,19 +19,31 @@ interface State {
   selection: string[];
   history: History<MindmapDoc>;
   loadDoc: (doc: MindmapDoc) => void;
-  navUp: () => void; navDown: () => void; navParent: () => void; navChild: () => void;
-  addSibling: () => void; addChild: () => void;
-  beginEdit: () => void; commitEdit: (text: string) => void;
+  navUp: () => void;
+  navDown: () => void;
+  navParent: () => void;
+  navChild: () => void;
+  addSibling: () => void;
+  addChild: () => void;
+  beginEdit: () => void;
+  commitEdit: (text: string) => void;
   deleteSelected: () => void;
-  moveUp: () => void; moveDown: () => void; indent: () => void; outdent: () => void;
+  moveUp: () => void;
+  moveDown: () => void;
+  indent: () => void;
+  outdent: () => void;
   toggleCollapse: () => void;
-  extendUp: () => void; extendDown: () => void;
-  undo: () => void; redo: () => void;
+  extendUp: () => void;
+  extendDown: () => void;
+  undo: () => void;
+  redo: () => void;
   dispatch: (action: ActionId) => void;
 }
 
 const emptyDoc: MindmapDoc = {
-  version: 1, projectName: '', rootId: 'root',
+  version: 1,
+  projectName: '',
+  rootId: 'root',
   nodes: { root: { id: 'root', text: 'root', parentId: null, childrenIds: [], status: 'todo' } },
 };
 
@@ -52,7 +70,13 @@ export const useMindmapStore = create<State>((set, get) => {
     history: initHistory(emptyDoc),
 
     loadDoc: (doc) =>
-      set({ doc, selectedId: doc.rootId, editingId: null, selection: [], history: initHistory(doc) }),
+      set({
+        doc,
+        selectedId: doc.rootId,
+        editingId: null,
+        selection: [],
+        history: initHistory(doc),
+      }),
 
     navUp: () => navVisible(-1),
     navDown: () => navVisible(1),
@@ -88,7 +112,8 @@ export const useMindmapStore = create<State>((set, get) => {
 
     deleteSelected: () => {
       const { doc, selectedId } = get();
-      const prev = sel.getPrevSibling(doc, selectedId) ?? doc.nodes[selectedId]?.parentId ?? doc.rootId;
+      const prev =
+        sel.getPrevSibling(doc, selectedId) ?? doc.nodes[selectedId]?.parentId ?? doc.rootId;
       commit(ops.deleteNode(doc, selectedId));
       set({ selectedId: prev, selection: [], editingId: null });
     },
@@ -110,17 +135,37 @@ export const useMindmapStore = create<State>((set, get) => {
       if (n) set({ selection: Array.from(new Set([...selection, selectedId, n])), selectedId: n });
     },
 
-    undo: () => set((s) => { const h = histUndo(s.history); return { history: h, doc: h.present }; }),
-    redo: () => set((s) => { const h = histRedo(s.history); return { history: h, doc: h.present }; }),
+    undo: () =>
+      set((s) => {
+        const h = histUndo(s.history);
+        return { history: h, doc: h.present };
+      }),
+    redo: () =>
+      set((s) => {
+        const h = histRedo(s.history);
+        return { history: h, doc: h.present };
+      }),
 
     dispatch: (action) => {
       const a = get();
       const map: Partial<Record<ActionId, () => void>> = {
-        'nav-up': a.navUp, 'nav-down': a.navDown, 'nav-parent': a.navParent, 'nav-child': a.navChild,
-        'add-sibling': a.addSibling, 'add-child': a.addChild, 'edit': a.beginEdit,
-        'delete': a.deleteSelected, 'move-up': a.moveUp, 'move-down': a.moveDown,
-        'indent': a.indent, 'outdent': a.outdent, 'toggle-collapse': a.toggleCollapse,
-        'extend-up': a.extendUp, 'extend-down': a.extendDown, 'undo': a.undo, 'redo': a.redo,
+        'nav-up': a.navUp,
+        'nav-down': a.navDown,
+        'nav-parent': a.navParent,
+        'nav-child': a.navChild,
+        'add-sibling': a.addSibling,
+        'add-child': a.addChild,
+        edit: a.beginEdit,
+        delete: a.deleteSelected,
+        'move-up': a.moveUp,
+        'move-down': a.moveDown,
+        indent: a.indent,
+        outdent: a.outdent,
+        'toggle-collapse': a.toggleCollapse,
+        'extend-up': a.extendUp,
+        'extend-down': a.extendDown,
+        undo: a.undo,
+        redo: a.redo,
       };
       map[action]?.();
     },

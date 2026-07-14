@@ -4,7 +4,9 @@ import { layoutDoc } from './layout';
 
 function doc(): MindmapDoc {
   return {
-    version: 1, projectName: 't', rootId: 'root',
+    version: 1,
+    projectName: 't',
+    rootId: 'root',
     nodes: {
       root: { id: 'root', text: 'r', parentId: null, childrenIds: ['a'], status: 'todo' },
       a: { id: 'a', text: 'A', parentId: 'root', childrenIds: ['a1'], status: 'decided' },
@@ -27,7 +29,8 @@ describe('layoutDoc', () => {
   });
 
   it('excludes collapsed descendants', () => {
-    const d = doc(); d.nodes.a.collapsed = true;
+    const d = doc();
+    d.nodes.a.collapsed = true;
     const { nodes } = layoutDoc(d);
     expect(nodes.map((n) => n.id).sort()).toEqual(['a', 'root']);
   });

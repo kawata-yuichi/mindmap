@@ -5,7 +5,12 @@ import styles from './ShortcutsOverlay.module.css';
 
 export function ShortcutsOverlay({ onClose }: { onClose: () => void }) {
   useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } };
+    const h = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   }, [onClose]);
@@ -22,7 +27,12 @@ export function ShortcutsOverlay({ onClose }: { onClose: () => void }) {
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
-      <div className={styles.panel} role="dialog" aria-label="ショートカット一覧" onClick={(e) => e.stopPropagation()}>
+      <div
+        className={styles.panel}
+        role="dialog"
+        aria-label="ショートカット一覧"
+        onClick={(e) => e.stopPropagation()}
+      >
         <h2>キーボードショートカット</h2>
         {groups.map(([group, items]) => (
           <div key={group} className={styles.group}>

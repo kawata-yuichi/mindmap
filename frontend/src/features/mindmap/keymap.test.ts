@@ -2,7 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { keymap, matchCombo, resolveBinding } from './keymap';
 
 const ev = (o: Partial<KeyboardEvent>) =>
-  ({ key: '', altKey: false, shiftKey: false, ctrlKey: false, metaKey: false, ...o }) as KeyboardEvent;
+  ({
+    key: '',
+    altKey: false,
+    shiftKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    ...o,
+  }) as KeyboardEvent;
 
 describe('matchCombo', () => {
   it('matches a plain key only without modifiers', () => {

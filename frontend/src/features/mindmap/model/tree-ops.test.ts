@@ -1,8 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import type { MindmapDoc } from './types';
 import {
-  addSibling, addChild, editText, editNote, setStatus, deleteNode,
-  moveUp, moveDown, indent, outdent, toggleCollapse,
+  addSibling,
+  addChild,
+  editText,
+  editNote,
+  setStatus,
+  deleteNode,
+  moveUp,
+  moveDown,
+  indent,
+  outdent,
+  toggleCollapse,
 } from './tree-ops';
 
 function baseDoc(): MindmapDoc {

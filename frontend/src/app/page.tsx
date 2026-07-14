@@ -26,9 +26,14 @@ export default function Page() {
       if (s.doc === lastDoc) return;
       lastDoc = s.doc;
       if (t) clearTimeout(t);
-      t = setTimeout(() => { void saveDoc(s.doc); }, 500);
+      t = setTimeout(() => {
+        void saveDoc(s.doc);
+      }, 500);
     });
-    return () => { if (t) clearTimeout(t); unsub(); };
+    return () => {
+      if (t) clearTimeout(t);
+      unsub();
+    };
   }, []);
 
   if (!ready) return <div style={{ padding: 24 }}>読み込み中…</div>;

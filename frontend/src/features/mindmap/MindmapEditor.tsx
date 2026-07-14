@@ -11,9 +11,15 @@ export function MindmapEditor() {
 
   useKeyboard({
     onHelp: useCallback(() => setShowHelp(true), []),
-    onPalette: useCallback(() => { /* Phase C で実装 */ }, []),
-    onSave: useCallback(() => { void saveDoc(useMindmapStore.getState().doc); }, []),
-    onExport: useCallback(() => { /* Phase B で実装 */ }, []),
+    onPalette: useCallback(() => {
+      /* Phase C で実装 */
+    }, []),
+    onSave: useCallback(() => {
+      void saveDoc(useMindmapStore.getState().doc);
+    }, []),
+    onExport: useCallback(() => {
+      /* Phase B で実装 */
+    }, []),
   });
 
   return (

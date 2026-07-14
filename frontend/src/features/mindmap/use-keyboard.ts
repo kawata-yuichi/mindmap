@@ -21,12 +21,23 @@ export function useKeyboard(cb: Callbacks): void {
       if (!binding) return;
       e.preventDefault();
       switch (binding.action) {
-        case 'help': cb.onHelp(); return;
-        case 'palette': cb.onPalette(); return;
-        case 'save': cb.onSave(); return;
-        case 'export': cb.onExport(); return;
-        case 'edit': useMindmapStore.getState().beginEdit(); return;
-        default: useMindmapStore.getState().dispatch(binding.action);
+        case 'help':
+          cb.onHelp();
+          return;
+        case 'palette':
+          cb.onPalette();
+          return;
+        case 'save':
+          cb.onSave();
+          return;
+        case 'export':
+          cb.onExport();
+          return;
+        case 'edit':
+          useMindmapStore.getState().beginEdit();
+          return;
+        default:
+          useMindmapStore.getState().dispatch(binding.action);
       }
     };
     window.addEventListener('keydown', handler);
