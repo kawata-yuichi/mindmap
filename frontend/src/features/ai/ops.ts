@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { MindmapDoc } from '@/features/mindmap/model/types';
+import type { MindmapDoc, MindNode } from '@/features/mindmap/model/types';
 
 export const SuggestSchema = z.object({
   suggestions: z.array(z.object({ text: z.string().min(1), note: z.string().optional() })).max(8),
@@ -11,12 +11,10 @@ export const RewriteSchema = z.object({ text: z.string().min(1), note: z.string(
 
 function ancestorsPath(doc: MindmapDoc, id: string): string {
   const names: string[] = [];
-  let cur: string | null = id;
+  let cur: MindNode | undefined = doc.nodes[id];
   while (cur) {
-    const n = doc.nodes[cur];
-    if (!n) break;
-    names.unshift(n.text);
-    cur = n.parentId;
+    names.unshift(cur.text);
+    cur = cur.parentId ? doc.nodes[cur.parentId] : undefined;
   }
   return names.join(' > ');
 }

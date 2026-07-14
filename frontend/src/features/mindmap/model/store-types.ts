@@ -1,14 +1,21 @@
 import type { MindmapDoc } from './types';
 import type { ActionId } from '../keymap';
 import type { History } from './history';
+import type { SuggestResult, GapsResult, RewriteResult } from '@/features/ai/types';
 
 export interface MindmapState {
   doc: MindmapDoc;
   selectedId: string;
   editingId: string | null;
   selection: string[];
+  stagedIds: string[];
   history: History<MindmapDoc>;
   loadDoc: (doc: MindmapDoc) => void;
+  aiSuggest: (res: SuggestResult) => void;
+  aiGaps: (res: GapsResult) => void;
+  aiRewrite: (targetId: string, res: RewriteResult) => void;
+  acceptStaged: () => void;
+  rejectStaged: () => void;
   navUp: () => void;
   navDown: () => void;
   navParent: () => void;

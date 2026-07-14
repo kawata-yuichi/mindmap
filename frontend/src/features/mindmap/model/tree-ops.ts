@@ -1,4 +1,4 @@
-import type { MindmapDoc, MindNode, NodeStatus } from './types';
+import type { MindmapDoc, MindNode, NodeStatus, NodeOrigin } from './types';
 
 function clone(doc: MindmapDoc): MindmapDoc {
   const nodes: Record<string, MindNode> = {};
@@ -55,6 +55,13 @@ export function setStatus(doc: MindmapDoc, id: string, status: NodeStatus): Mind
   if (!doc.nodes[id]) return doc;
   const d = clone(doc);
   d.nodes[id] = { ...d.nodes[id], status };
+  return d;
+}
+
+export function setOrigin(doc: MindmapDoc, id: string, origin?: NodeOrigin): MindmapDoc {
+  if (!doc.nodes[id]) return doc;
+  const d = clone(doc);
+  d.nodes[id] = { ...d.nodes[id], origin };
   return d;
 }
 
