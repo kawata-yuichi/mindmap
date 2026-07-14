@@ -26,6 +26,13 @@ describe('mindmap-client', () => {
     );
     expect((await fetchDoc())?.rootId).toBe('root');
   });
+  it('fetchDoc throws on 200 with a malformed shape instead of returning null', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({}), { status: 200 })),
+    );
+    await expect(fetchDoc()).rejects.toThrow();
+  });
   it('saveDoc PUTs the document', async () => {
     const f = vi.fn(async () => new Response('{"ok":true}', { status: 200 }));
     vi.stubGlobal('fetch', f);
