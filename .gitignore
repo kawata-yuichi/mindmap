@@ -14,6 +14,9 @@ node_modules/
 .next/
 frontend/coverage/
 
+# マインドマップ作業ファイル
+frontend/data/
+
 # Python
 __pycache__/
 .venv/
