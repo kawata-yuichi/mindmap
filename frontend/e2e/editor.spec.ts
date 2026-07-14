@@ -1,4 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { rm } from 'node:fs/promises';
+import path from 'node:path';
+
+// 各テスト前に作業ファイルを削除し、初期テンプレート（root: new-project）から開始する。
+// 自動保存で残った data/mindmap.json による多重ノード生成を防ぎ、再実行を冪等にする。
+test.beforeEach(async () => {
+  await rm(path.join(process.cwd(), 'data', 'mindmap.json'), { force: true });
+});
 
 test('キーボードでノードを追加し編集できる', async ({ page }) => {
   await page.goto('/');
