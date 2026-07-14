@@ -7,6 +7,12 @@ on:
   push:
     branches: [main]
 
+# paths-filter は pull_request で PR の変更ファイル一覧を GitHub API から取得するため
+# pull-requests: read が必須（無いと "Resource not accessible by integration" で changes ジョブが落ちる）
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   changes:
     runs-on: ubuntu-latest
