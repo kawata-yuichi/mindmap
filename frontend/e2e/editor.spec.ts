@@ -15,7 +15,11 @@ test('キーボードでノードを追加し編集できる', async ({ page }) 
   // ルートを選択して子を追加 → 即編集
   await page.getByText('new-project').click();
   await page.keyboard.press('Tab');
-  await page.keyboard.type('新しい観点');
+  // 追加された子ノードの編集用 input が表示・フォーカスされるのを待ってから入力する
+  // （フォーカスは useEffect で非同期に当たるため、待たずに打鍵すると入力が失われる）。
+  const editInput = page.getByRole('textbox');
+  await expect(editInput).toBeVisible();
+  await editInput.fill('新しい観点');
   await page.keyboard.press('Enter');
   await expect(page.getByText('新しい観点')).toBeVisible();
 
