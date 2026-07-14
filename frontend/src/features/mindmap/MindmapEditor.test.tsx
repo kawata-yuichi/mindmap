@@ -44,6 +44,14 @@ describe('MindmapEditor keyboard', () => {
     expect(await findByRole('dialog')).toBeInTheDocument();
   });
 
+  it('Mod+K opens the command palette', async () => {
+    useMindmapStore.setState({ selectedId: 'root', editingId: null });
+    const { findByRole } = render(<MindmapEditor />);
+    await userEvent.keyboard('{Meta>}k{/Meta}');
+    const dialog = await findByRole('dialog');
+    expect(dialog).toHaveTextContent('次に決める内容を提案');
+  });
+
   it('Cmd+E exports and shows the written path', async () => {
     useMindmapStore.setState({ selectedId: 'root', editingId: null });
     vi.stubGlobal(

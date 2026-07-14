@@ -1,57 +1,60 @@
 'use client';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MindmapCanvas } from './MindmapCanvas';
 import { useKeyboard } from './use-keyboard';
 import { useMindmapStore } from './model/store';
 import { ShortcutsOverlay } from '@/features/shortcuts/ShortcutsOverlay';
+import { CommandPalette } from '@/features/ai/CommandPalette';
 import { saveDoc, exportDoc } from '@/lib/mindmap-client';
-
-const bannerStyle: React.CSSProperties = {
-  position: 'fixed',
-  bottom: 16,
-  left: '50%',
-  transform: 'translateX(-50%)',
-  background: '#111827',
-  color: '#fff',
-  padding: '8px 16px',
-  borderRadius: 8,
-  fontSize: 13,
-  maxWidth: '80vw',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-  cursor: 'pointer',
-};
+import { bannerStyle } from './editor-banner';
 
 export function MindmapEditor() {
   const [showHelp, setShowHelp] = useState(false);
+  const [showPalette, setShowPalette] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+  const stagedCount = useMindmapStore((s) => s.stagedIds.length);
 
   useKeyboard({
     onHelp: useCallback(() => setShowHelp(true), []),
-    onPalette: useCallback(() => {
-      /* Phase C で実装 */
-    }, []),
-    onSave: useCallback(() => {
-      void saveDoc(useMindmapStore.getState().doc);
-    }, []),
+    onPalette: useCallback(() => setShowPalette(true), []),
+    onSave: useCallback(() => void saveDoc(useMindmapStore.getState().doc), []),
     onExport: useCallback(() => {
       exportDoc(useMindmapStore.getState().doc)
         .then((r) => setBanner(`出力しました: ${r.path}`))
-        .catch((e) =>
-          setBanner(`出力に失敗しました: ${e instanceof Error ? e.message : String(e)}`),
-        );
+        .catch((e) => setBanner(`出力に失敗しました: ${e instanceof Error ? e.message : String(e)}`));
     }, []),
   });
+
+  // ステージング中は Cmd/Ctrl+Enter=確定 / Esc=取消
+  useEffect(() => {
+    if (stagedCount === 0) return;
+    const h = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        useMindmapStore.getState().acceptStaged();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        useMindmapStore.getState().rejectStaged();
+      }
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [stagedCount]);
 
   return (
     <div style={{ width: '100vw', height: '100vh' }}>
       <MindmapCanvas />
+      {stagedCount > 0 && (
+        <div role="status" style={bannerStyle}>
+          AI提案 {stagedCount} 件（Cmd/Ctrl+Enter: 確定 / Esc: 取消）
+        </div>
+      )}
       {banner && (
-        <div role="status" style={bannerStyle} onClick={() => setBanner(null)}>
+        <div role="status" style={{ ...bannerStyle, bottom: 56 }} onClick={() => setBanner(null)}>
           {banner}
         </div>
       )}
+      {showPalette && <CommandPalette onClose={() => setShowPalette(false)} />}
       {showHelp && <ShortcutsOverlay onClose={() => setShowHelp(false)} />}
     </div>
   );
