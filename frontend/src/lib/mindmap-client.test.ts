@@ -51,7 +51,9 @@ describe('mindmap-client', () => {
   });
 
   it('exportDoc POSTs the doc to /api/export and returns the written path', async () => {
-    const f = vi.fn(async () => new Response(JSON.stringify({ path: '/tmp/requirements.md' }), { status: 200 }));
+    const f = vi.fn(
+      async () => new Response(JSON.stringify({ path: '/tmp/requirements.md' }), { status: 200 }),
+    );
     vi.stubGlobal('fetch', f);
     const res = await exportDoc(doc);
     expect(f).toHaveBeenCalledWith('/api/export', expect.objectContaining({ method: 'POST' }));

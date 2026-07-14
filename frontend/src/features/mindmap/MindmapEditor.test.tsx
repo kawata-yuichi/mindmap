@@ -48,7 +48,10 @@ describe('MindmapEditor keyboard', () => {
     useMindmapStore.setState({ selectedId: 'root', editingId: null });
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify({ path: '/repo/requirements.md' }), { status: 200 })),
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ path: '/repo/requirements.md' }), { status: 200 }),
+      ),
     );
     const { findByRole } = render(<MindmapEditor />);
     await userEvent.keyboard('{Meta>}e{/Meta}');
