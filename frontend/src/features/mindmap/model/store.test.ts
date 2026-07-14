@@ -47,4 +47,26 @@ describe('useMindmapStore', () => {
     useMindmapStore.getState().dispatch('add-sibling');
     expect(useMindmapStore.getState().doc.nodes.root.childrenIds).toHaveLength(3);
   });
+
+  it('does not push history for a no-op boundary move', () => {
+    useMindmapStore.setState({ selectedId: 'a' });
+    useMindmapStore.getState().moveUp();
+    expect(useMindmapStore.getState().history.past).toHaveLength(0);
+
+    useMindmapStore.getState().addChild();
+    expect(useMindmapStore.getState().history.past).toHaveLength(1);
+  });
+
+  it('navigation clears multi-selection', () => {
+    useMindmapStore.setState({ selection: ['a', 'b'], selectedId: 'a' });
+    useMindmapStore.getState().navDown();
+    expect(useMindmapStore.getState().selection).toEqual([]);
+    expect(useMindmapStore.getState().selectedId).toBe('b');
+  });
+
+  it('deleteSelected resets editingId', () => {
+    useMindmapStore.setState({ selectedId: 'a', editingId: 'a' });
+    useMindmapStore.getState().deleteSelected();
+    expect(useMindmapStore.getState().editingId).toBeNull();
+  });
 });

@@ -30,16 +30,18 @@ const emptyDoc: MindmapDoc = {
 };
 
 export const useMindmapStore = create<State>((set, get) => {
-  // doc を更新し履歴に積む共通処理
-  const commit = (next: MindmapDoc) =>
+  // doc を更新し履歴に積む共通処理（no-op な doc 変更は履歴に積まない）
+  const commit = (next: MindmapDoc) => {
+    if (next === get().doc) return;
     set((s) => ({ doc: next, history: pushHistory(s.history, next) }));
+  };
 
   const navVisible = (delta: number) => {
     const { doc, selectedId } = get();
     const vis = sel.visibleNodeIds(doc);
     const i = vis.indexOf(selectedId);
     const t = i + delta;
-    if (t >= 0 && t < vis.length) set({ selectedId: vis[t] });
+    if (t >= 0 && t < vis.length) set({ selectedId: vis[t], selection: [] });
   };
 
   return {
@@ -56,14 +58,14 @@ export const useMindmapStore = create<State>((set, get) => {
     navDown: () => navVisible(1),
     navParent: () => {
       const p = sel.getParent(get().doc, get().selectedId);
-      if (p) set({ selectedId: p.id });
+      if (p) set({ selectedId: p.id, selection: [] });
     },
     navChild: () => {
       const { doc, selectedId } = get();
       const node = doc.nodes[selectedId];
       if (node?.collapsed) return commit(ops.toggleCollapse(doc, selectedId));
       const c = sel.getFirstChild(doc, selectedId);
-      if (c) set({ selectedId: c });
+      if (c) set({ selectedId: c, selection: [] });
     },
 
     addSibling: () => {
@@ -88,7 +90,7 @@ export const useMindmapStore = create<State>((set, get) => {
       const { doc, selectedId } = get();
       const prev = sel.getPrevSibling(doc, selectedId) ?? doc.nodes[selectedId]?.parentId ?? doc.rootId;
       commit(ops.deleteNode(doc, selectedId));
-      set({ selectedId: prev, selection: [] });
+      set({ selectedId: prev, selection: [], editingId: null });
     },
 
     moveUp: () => commit(ops.moveUp(get().doc, get().selectedId)),
