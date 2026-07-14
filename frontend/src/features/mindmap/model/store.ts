@@ -1,0 +1,126 @@
+import { create } from 'zustand';
+import type { MindmapDoc } from './types';
+import type { ActionId } from '../keymap';
+import * as ops from './tree-ops';
+import * as sel from './selectors';
+import { type History, initHistory, pushHistory, undo as histUndo, redo as histRedo } from './history';
+import { newId } from '@/lib/id';
+
+interface State {
+  doc: MindmapDoc;
+  selectedId: string;
+  editingId: string | null;
+  selection: string[];
+  history: History<MindmapDoc>;
+  loadDoc: (doc: MindmapDoc) => void;
+  navUp: () => void; navDown: () => void; navParent: () => void; navChild: () => void;
+  addSibling: () => void; addChild: () => void;
+  beginEdit: () => void; commitEdit: (text: string) => void;
+  deleteSelected: () => void;
+  moveUp: () => void; moveDown: () => void; indent: () => void; outdent: () => void;
+  toggleCollapse: () => void;
+  extendUp: () => void; extendDown: () => void;
+  undo: () => void; redo: () => void;
+  dispatch: (action: ActionId) => void;
+}
+
+const emptyDoc: MindmapDoc = {
+  version: 1, projectName: '', rootId: 'root',
+  nodes: { root: { id: 'root', text: 'root', parentId: null, childrenIds: [], status: 'todo' } },
+};
+
+export const useMindmapStore = create<State>((set, get) => {
+  // doc を更新し履歴に積む共通処理
+  const commit = (next: MindmapDoc) =>
+    set((s) => ({ doc: next, history: pushHistory(s.history, next) }));
+
+  const navVisible = (delta: number) => {
+    const { doc, selectedId } = get();
+    const vis = sel.visibleNodeIds(doc);
+    const i = vis.indexOf(selectedId);
+    const t = i + delta;
+    if (t >= 0 && t < vis.length) set({ selectedId: vis[t] });
+  };
+
+  return {
+    doc: emptyDoc,
+    selectedId: 'root',
+    editingId: null,
+    selection: [],
+    history: initHistory(emptyDoc),
+
+    loadDoc: (doc) =>
+      set({ doc, selectedId: doc.rootId, editingId: null, selection: [], history: initHistory(doc) }),
+
+    navUp: () => navVisible(-1),
+    navDown: () => navVisible(1),
+    navParent: () => {
+      const p = sel.getParent(get().doc, get().selectedId);
+      if (p) set({ selectedId: p.id });
+    },
+    navChild: () => {
+      const { doc, selectedId } = get();
+      const node = doc.nodes[selectedId];
+      if (node?.collapsed) return commit(ops.toggleCollapse(doc, selectedId));
+      const c = sel.getFirstChild(doc, selectedId);
+      if (c) set({ selectedId: c });
+    },
+
+    addSibling: () => {
+      const id = newId();
+      commit(ops.addSibling(get().doc, get().selectedId, id));
+      set({ selectedId: id, editingId: id, selection: [] });
+    },
+    addChild: () => {
+      const id = newId();
+      commit(ops.addChild(get().doc, get().selectedId, id));
+      set({ selectedId: id, editingId: id, selection: [] });
+    },
+
+    beginEdit: () => set({ editingId: get().selectedId }),
+    commitEdit: (text) => {
+      const { editingId, doc } = get();
+      if (editingId) commit(ops.editText(doc, editingId, text));
+      set({ editingId: null });
+    },
+
+    deleteSelected: () => {
+      const { doc, selectedId } = get();
+      const prev = sel.getPrevSibling(doc, selectedId) ?? doc.nodes[selectedId]?.parentId ?? doc.rootId;
+      commit(ops.deleteNode(doc, selectedId));
+      set({ selectedId: prev, selection: [] });
+    },
+
+    moveUp: () => commit(ops.moveUp(get().doc, get().selectedId)),
+    moveDown: () => commit(ops.moveDown(get().doc, get().selectedId)),
+    indent: () => commit(ops.indent(get().doc, get().selectedId)),
+    outdent: () => commit(ops.outdent(get().doc, get().selectedId)),
+    toggleCollapse: () => commit(ops.toggleCollapse(get().doc, get().selectedId)),
+
+    extendUp: () => {
+      const { doc, selectedId, selection } = get();
+      const p = sel.getPrevSibling(doc, selectedId);
+      if (p) set({ selection: Array.from(new Set([...selection, selectedId, p])), selectedId: p });
+    },
+    extendDown: () => {
+      const { doc, selectedId, selection } = get();
+      const n = sel.getNextSibling(doc, selectedId);
+      if (n) set({ selection: Array.from(new Set([...selection, selectedId, n])), selectedId: n });
+    },
+
+    undo: () => set((s) => { const h = histUndo(s.history); return { history: h, doc: h.present }; }),
+    redo: () => set((s) => { const h = histRedo(s.history); return { history: h, doc: h.present }; }),
+
+    dispatch: (action) => {
+      const a = get();
+      const map: Partial<Record<ActionId, () => void>> = {
+        'nav-up': a.navUp, 'nav-down': a.navDown, 'nav-parent': a.navParent, 'nav-child': a.navChild,
+        'add-sibling': a.addSibling, 'add-child': a.addChild, 'edit': a.beginEdit,
+        'delete': a.deleteSelected, 'move-up': a.moveUp, 'move-down': a.moveDown,
+        'indent': a.indent, 'outdent': a.outdent, 'toggle-collapse': a.toggleCollapse,
+        'extend-up': a.extendUp, 'extend-down': a.extendDown, 'undo': a.undo, 'redo': a.redo,
+      };
+      map[action]?.();
+    },
+  };
+});
