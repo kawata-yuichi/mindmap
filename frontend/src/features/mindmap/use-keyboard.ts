@@ -17,10 +17,10 @@ export function useKeyboard(cb: Callbacks): void {
       // editingId が doc 上に存在しない（空振り作成や undo で消えた等）場合は
       // NodeCard の input が描画されないため、nav 扱いにしてキー入力を止めない
       const mode = editingId && doc.nodes[editingId] ? 'edit' : 'nav';
-      // 編集中の入力欄は NodeCard 内で処理するため、ここでは nav のみ扱う
-      if (mode === 'edit') return;
       const binding = resolveBinding(e, mode);
       if (!binding) return;
+      // 編集中は input が担うキー（commit-edit 等）に触れず、'both' モード（保存）だけ処理する
+      if (mode === 'edit' && binding.mode !== 'both') return;
       e.preventDefault();
       switch (binding.action) {
         case 'help':

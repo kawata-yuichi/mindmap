@@ -73,13 +73,15 @@ describe('useMindmapStore', () => {
   });
 
   it('addSibling on root is a no-op and does not enter a phantom edit state', () => {
-    useMindmapStore.setState({ selectedId: 'root' });
+    useMindmapStore.setState({ selectedId: 'root', editingId: null });
     const before = useMindmapStore.getState().doc;
     useMindmapStore.getState().addSibling();
     const st = useMindmapStore.getState();
     expect(st.doc).toBe(before);
     expect(st.editingId).toBeNull();
     expect(st.selectedId).toBe('root');
+    expect(st.doc.nodes.root.childrenIds).toEqual(['a', 'b']);
+    expect(st.history.past).toHaveLength(0);
   });
 
   it('dispatching add-sibling on root is a no-op and does not enter a phantom edit state', () => {
@@ -100,5 +102,17 @@ describe('useMindmapStore', () => {
     expect(st.editingId).toBeNull();
     expect(st.doc.nodes[st.selectedId]).toBeDefined();
     expect(st.selectedId).not.toBe(createdId);
+  });
+
+  it('undo clamps a stale selection after add+edit+undo twice', () => {
+    useMindmapStore.setState({ selectedId: 'a' });
+    useMindmapStore.getState().addChild();
+    expect(useMindmapStore.getState().editingId).toBe(useMindmapStore.getState().selectedId);
+    useMindmapStore.getState().commitEdit('x');
+    useMindmapStore.getState().undo();
+    useMindmapStore.getState().undo();
+    const st = useMindmapStore.getState();
+    expect(st.doc.nodes[st.selectedId]).toBeDefined();
+    expect(st.editingId).toBeNull();
   });
 });

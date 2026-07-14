@@ -3,51 +3,11 @@ import type { MindmapDoc } from './types';
 import type { ActionId } from '../keymap';
 import * as ops from './tree-ops';
 import * as sel from './selectors';
-import {
-  type History,
-  initHistory,
-  pushHistory,
-  undo as histUndo,
-  redo as histRedo,
-} from './history';
+import { initHistory, pushHistory, undo as histUndo, redo as histRedo } from './history';
 import { newId } from '@/lib/id';
+import { type MindmapState, emptyDoc } from './store-types';
 
-interface State {
-  doc: MindmapDoc;
-  selectedId: string;
-  editingId: string | null;
-  selection: string[];
-  history: History<MindmapDoc>;
-  loadDoc: (doc: MindmapDoc) => void;
-  navUp: () => void;
-  navDown: () => void;
-  navParent: () => void;
-  navChild: () => void;
-  addSibling: () => void;
-  addChild: () => void;
-  beginEdit: () => void;
-  commitEdit: (text: string) => void;
-  deleteSelected: () => void;
-  moveUp: () => void;
-  moveDown: () => void;
-  indent: () => void;
-  outdent: () => void;
-  toggleCollapse: () => void;
-  extendUp: () => void;
-  extendDown: () => void;
-  undo: () => void;
-  redo: () => void;
-  dispatch: (action: ActionId) => void;
-}
-
-const emptyDoc: MindmapDoc = {
-  version: 1,
-  projectName: '',
-  rootId: 'root',
-  nodes: { root: { id: 'root', text: 'root', parentId: null, childrenIds: [], status: 'todo' } },
-};
-
-export const useMindmapStore = create<State>((set, get) => {
+export const useMindmapStore = create<MindmapState>((set, get) => {
   // doc を更新し履歴に積む共通処理（no-op な doc 変更は履歴に積まない）
   const commit = (next: MindmapDoc) => {
     if (next === get().doc) return;
