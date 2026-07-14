@@ -17,7 +17,13 @@ function doc(): MindmapDoc {
     rootId: 'root',
     nodes: {
       root: { id: 'root', text: 'proj', parentId: null, childrenIds: ['nfr'], status: 'todo' },
-      nfr: { id: 'nfr', text: '非機能要件', parentId: 'root', childrenIds: ['perf'], status: 'todo' },
+      nfr: {
+        id: 'nfr',
+        text: '非機能要件',
+        parentId: 'root',
+        childrenIds: ['perf'],
+        status: 'todo',
+      },
       perf: { id: 'perf', text: '性能', parentId: 'nfr', childrenIds: [], status: 'todo' },
     },
   };
@@ -29,7 +35,9 @@ describe('ops schemas', () => {
     expect(SuggestSchema.safeParse({ suggestions: [{ text: 1 }] }).success).toBe(false);
   });
   it('GapsSchema requires parentId and text', () => {
-    expect(GapsSchema.safeParse({ missing: [{ parentId: 'nfr', text: '拡張性' }] }).success).toBe(true);
+    expect(GapsSchema.safeParse({ missing: [{ parentId: 'nfr', text: '拡張性' }] }).success).toBe(
+      true,
+    );
     expect(GapsSchema.safeParse({ missing: [{ text: 'x' }] }).success).toBe(false);
   });
   it('RewriteSchema accepts text with optional note', () => {

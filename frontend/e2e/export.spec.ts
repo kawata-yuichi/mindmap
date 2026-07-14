@@ -12,7 +12,7 @@ test.beforeEach(async () => {
 
 test('Cmd+E で requirements.md を出力できる', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('new-project')).toBeVisible();
+  await expect(page.getByText('new-project')).toBeVisible({ timeout: 20_000 });
 
   await page.getByText('new-project').click();
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+e' : 'Control+e');

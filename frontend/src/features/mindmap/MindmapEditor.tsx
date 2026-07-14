@@ -21,7 +21,9 @@ export function MindmapEditor() {
     onExport: useCallback(() => {
       exportDoc(useMindmapStore.getState().doc)
         .then((r) => setBanner(`出力しました: ${r.path}`))
-        .catch((e) => setBanner(`出力に失敗しました: ${e instanceof Error ? e.message : String(e)}`));
+        .catch((e) =>
+          setBanner(`出力に失敗しました: ${e instanceof Error ? e.message : String(e)}`),
+        );
     }, []),
   });
 

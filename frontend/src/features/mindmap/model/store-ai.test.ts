@@ -33,7 +33,12 @@ describe('store-ai', () => {
     let i = 0;
     const { doc: d, stagedIds } = applyGaps(
       doc(),
-      { missing: [{ parentId: 'a', text: 'G' }, { parentId: 'ghost', text: 'Z' }] },
+      {
+        missing: [
+          { parentId: 'a', text: 'G' },
+          { parentId: 'ghost', text: 'Z' },
+        ],
+      },
       () => `g${i++}`,
     );
     expect(stagedIds).toHaveLength(1);

@@ -25,7 +25,12 @@ export async function POST(req: Request) {
     const { op, doc, targetId, instruction } = (await req.json()) as Body;
     if (op === 'suggest') {
       if (!targetId) throw new Error('targetId が必要です');
-      const r = await runStructured(spawnClaude, buildSuggestPrompt(doc, targetId), SuggestSchema, MODEL);
+      const r = await runStructured(
+        spawnClaude,
+        buildSuggestPrompt(doc, targetId),
+        SuggestSchema,
+        MODEL,
+      );
       return NextResponse.json(r);
     }
     if (op === 'gaps') {
