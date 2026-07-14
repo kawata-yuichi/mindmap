@@ -1,0 +1,8 @@
+# ⚠️ このファイルは backend の drf-spectacular が自動生成する。手動編集禁止。
+# 更新コマンド: just sync-schema
+openapi: 3.0.3
+info:
+  title: "[project] API"
+  version: 0.1.0
+  description: "API契約の唯一の正（Single Source of Truth）。フロントの型はここから自動生成する。"
+paths: {}

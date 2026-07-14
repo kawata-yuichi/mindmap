@@ -1,0 +1,16 @@
+# pre-commit 品質ゲート（ルートを言語非依存に保つため npm 非依存のフックマネージャを採用）
+# 有効化: lefthook install
+pre-commit:
+  parallel: true
+  commands:
+    backend-lint:
+      glob: "backend/**/*.py"
+      run: cd backend && uv run ruff check {staged_files}
+    frontend-lint:
+      glob: "frontend/**/*.{ts,tsx}"
+      run: cd frontend && npx eslint {staged_files}
+    schema-drift:
+      glob: "backend/**/*.py"
+      run: |
+        cd backend && uv run python manage.py spectacular --file ../openapi/schema.yaml
+        git diff --exit-code ../openapi/schema.yaml || (echo "schema.yaml が未更新です。just sync-schema を実行してください" && exit 1)

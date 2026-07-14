@@ -1,0 +1,26 @@
+# 環境別デプロイ（docs/rules/cicd.md・infra.md 参照）
+# dev: main マージで自動 / staging・prod: 手動承認（environment protection を設定すること）
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: デプロイ先
+        required: true
+        type: choice
+        options: [staging, prod]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'push' && 'dev' || inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      # TODO(プロジェクト開始時): ホスティング先決定後にデプロイ手順を実装する
+      # 例) Cloud Run: gcloud run deploy / Vercel: vercel deploy --prod
+      - name: placeholder
+        run: |
+          echo "deploy to ${{ github.event_name == 'push' && 'dev' || inputs.environment }} (未実装: infra.md 参照)"

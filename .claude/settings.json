@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '📋 CLAUDE.md のルーティング表を確認し、作業領域の docs/rules/*.md を読んでから着手してください。CURRENT_TASK.md が無ければ CURRENT_TASK.md.example からコピーしてください。'"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import json,sys,os; d=json.load(sys.stdin); cmd=d.get('tool_input',{}).get('command',''); ('git commit' in cmd and not os.path.exists(os.path.join(os.environ.get('CLAUDE_PROJECT_DIR','.'),'CURRENT_TASK.md'))) and print('⚠️ CURRENT_TASK.md がありません。CLAUDE.md の行動規範に従い作成・更新してからコミットしてください。')\""
+          }
+        ]
+      }
+    ]
+  }
+}

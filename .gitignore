@@ -1,0 +1,25 @@
+# AI作業机（使い捨て・コンフリクト防止のためコミットしない）
+CURRENT_TASK.md
+
+# ローカル開発ログ（just dev が出力: docs/rules/observability.md）
+Logs/
+
+# 環境変数
+.env
+.env.local
+.env.*.local
+
+# Node
+node_modules/
+.next/
+frontend/coverage/
+
+# Python
+__pycache__/
+.venv/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# OS / エディタ
+.DS_Store
