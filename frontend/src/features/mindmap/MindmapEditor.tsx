@@ -14,18 +14,21 @@ export function MindmapEditor() {
   const [banner, setBanner] = useState<string | null>(null);
   const stagedCount = useMindmapStore((s) => s.stagedIds.length);
 
-  useKeyboard({
-    onHelp: useCallback(() => setShowHelp(true), []),
-    onPalette: useCallback(() => setShowPalette(true), []),
-    onSave: useCallback(() => void saveDoc(useMindmapStore.getState().doc), []),
-    onExport: useCallback(() => {
-      exportDoc(useMindmapStore.getState().doc)
-        .then((r) => setBanner(`出力しました: ${r.path}`))
-        .catch((e) =>
-          setBanner(`出力に失敗しました: ${e instanceof Error ? e.message : String(e)}`),
-        );
-    }, []),
-  });
+  useKeyboard(
+    {
+      onHelp: useCallback(() => setShowHelp(true), []),
+      onPalette: useCallback(() => setShowPalette(true), []),
+      onSave: useCallback(() => void saveDoc(useMindmapStore.getState().doc), []),
+      onExport: useCallback(() => {
+        exportDoc(useMindmapStore.getState().doc)
+          .then((r) => setBanner(`出力しました: ${r.path}`))
+          .catch((e) =>
+            setBanner(`出力に失敗しました: ${e instanceof Error ? e.message : String(e)}`),
+          );
+      }, []),
+    },
+    !showPalette && !showHelp,
+  );
 
   // ステージング中は Cmd/Ctrl+Enter=確定 / Esc=取消
   useEffect(() => {
