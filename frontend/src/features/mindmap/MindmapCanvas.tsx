@@ -1,0 +1,50 @@
+'use client';
+import { useMemo } from 'react';
+import { ReactFlow, Background, MiniMap, Controls, type NodeProps } from '@xyflow/react';
+import '@xyflow/react/dist/style.css';
+import { useMindmapStore } from './model/store';
+import { layoutDoc, type FlowNodeData } from './layout';
+import { NodeCard } from './NodeCard';
+
+const nodeTypes = {
+  mind: (p: NodeProps) => (
+    <NodeCard id={p.id} data={p.data as unknown as FlowNodeData} selected={!!p.selected} />
+  ),
+};
+
+export function MindmapCanvas() {
+  const doc = useMindmapStore((s) => s.doc);
+  const selectedId = useMindmapStore((s) => s.selectedId);
+  const setSelected = (id: string) => useMindmapStore.setState({ selectedId: id });
+
+  const { nodes, edges } = useMemo(() => {
+    const laid = layoutDoc(doc);
+    return {
+      nodes: laid.nodes.map((n) => ({
+        id: n.id,
+        type: 'mind',
+        position: n.position,
+        // FlowNodeData には index signature がないため、React Flow v12 の
+        // Node['data']（Record<string, unknown> 制約）へは unknown 経由でキャストする。
+        data: n.data as unknown as Record<string, unknown>,
+        selected: n.id === selectedId,
+      })),
+      edges: laid.edges.map((e) => ({ ...e })),
+    };
+  }, [doc, selectedId]);
+
+  return (
+    <ReactFlow
+      nodes={nodes}
+      edges={edges}
+      nodeTypes={nodeTypes}
+      onNodeClick={(_, n) => setSelected(n.id)}
+      fitView
+      proOptions={{ hideAttribution: true }}
+    >
+      <Background />
+      <MiniMap />
+      <Controls />
+    </ReactFlow>
+  );
+}

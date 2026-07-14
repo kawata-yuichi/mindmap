@@ -1,0 +1,7 @@
+.card { min-width: 200px; padding: 8px 12px; border-radius: 8px; border: 2px solid #cbd5e1; background: #fff; font-size: 14px; }
+.selected { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,.3); }
+.todo { border-left: 6px solid #f59e0b; }
+.decided { border-left: 6px solid #16a34a; }
+.na { border-left: 6px solid #94a3b8; opacity: .7; }
+.ai { background: #eef2ff; }
+.input { width: 100%; font-size: 14px; border: none; outline: none; }
