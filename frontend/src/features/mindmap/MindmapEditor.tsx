@@ -5,6 +5,7 @@ import { useKeyboard } from './use-keyboard';
 import { useMindmapStore } from './model/store';
 import { ShortcutsOverlay } from '@/features/shortcuts/ShortcutsOverlay';
 import { CommandPalette } from '@/features/ai/CommandPalette';
+import { ApiKeySettings } from '@/features/ai/ApiKeySettings';
 import { saveDoc, exportDoc } from '@/lib/mindmap-client';
 import { bannerStyle } from './editor-banner';
 
@@ -49,6 +50,7 @@ export function MindmapEditor() {
   return (
     <div style={{ width: '100vw', height: '100vh' }}>
       <MindmapCanvas />
+      <ApiKeySettings />
       {stagedCount > 0 && (
         <div role="status" style={bannerStyle}>
           AI提案 {stagedCount} 件（Cmd/Ctrl+Enter: 確定 / Esc: 取消）
