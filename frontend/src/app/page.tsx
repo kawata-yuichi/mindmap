@@ -18,13 +18,15 @@ export default function Page() {
     })();
   }, [loadDoc]);
 
-  // 変更を自動保存（デバウンス）
+  // 変更を自動保存（デバウンス）。doc が実際に変わったときだけ保存をスケジュールする
   useEffect(() => {
     let t: ReturnType<typeof setTimeout> | null = null;
+    let lastDoc = useMindmapStore.getState().doc;
     const unsub = useMindmapStore.subscribe((s) => {
+      if (s.doc === lastDoc) return;
+      lastDoc = s.doc;
       if (t) clearTimeout(t);
-      const doc = s.doc;
-      t = setTimeout(() => { void saveDoc(doc); }, 500);
+      t = setTimeout(() => { void saveDoc(s.doc); }, 500);
     });
     return () => { if (t) clearTimeout(t); unsub(); };
   }, []);

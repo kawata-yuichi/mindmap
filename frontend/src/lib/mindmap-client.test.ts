@@ -22,6 +22,13 @@ describe('mindmap-client', () => {
     const f = vi.fn(async () => new Response('{"ok":true}', { status: 200 }));
     vi.stubGlobal('fetch', f);
     await saveDoc(doc);
-    expect(f).toHaveBeenCalledWith('/api/mindmap', expect.objectContaining({ method: 'PUT' }));
+    expect(f).toHaveBeenCalledWith('/api/mindmap', expect.objectContaining({
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+    }));
+    const [, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    const body = init.body as string;
+    expect(JSON.parse(body)).toEqual(doc);
+    expect(JSON.parse(body).rootId).toBe('root');
   });
 });

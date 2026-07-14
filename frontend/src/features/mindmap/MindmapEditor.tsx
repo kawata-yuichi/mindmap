@@ -2,7 +2,9 @@
 import { useCallback, useState } from 'react';
 import { MindmapCanvas } from './MindmapCanvas';
 import { useKeyboard } from './use-keyboard';
+import { useMindmapStore } from './model/store';
 import { ShortcutsOverlay } from '@/features/shortcuts/ShortcutsOverlay';
+import { saveDoc } from '@/lib/mindmap-client';
 
 export function MindmapEditor() {
   const [showHelp, setShowHelp] = useState(false);
@@ -10,7 +12,7 @@ export function MindmapEditor() {
   useKeyboard({
     onHelp: useCallback(() => setShowHelp(true), []),
     onPalette: useCallback(() => { /* Phase C で実装 */ }, []),
-    onSave: useCallback(() => { /* Task 12 で配線 */ }, []),
+    onSave: useCallback(() => { void saveDoc(useMindmapStore.getState().doc); }, []),
     onExport: useCallback(() => { /* Phase B で実装 */ }, []),
   });
 
