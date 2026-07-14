@@ -1,0 +1,52 @@
+{
+  "children": [
+    { "text": "基本情報", "children": [{ "text": "目的" }, { "text": "背景" }] },
+    { "text": "スコープ", "children": [{ "text": "含む" }, { "text": "含まない" }] },
+    {
+      "text": "主要ユーザー・関係者",
+      "children": [{ "text": "誰が使うか" }, { "text": "想定人数" }, { "text": "役割" }]
+    },
+    { "text": "成功条件・KPI" },
+    { "text": "ドメイン種別（internal-tool / saas / btoc）" },
+    { "text": "機能要件", "children": [{ "text": "主要機能" }, { "text": "Phase 1 候補" }] },
+    {
+      "text": "非機能要件",
+      "children": [
+        { "text": "性能" },
+        { "text": "可用性" },
+        { "text": "セキュリティ" },
+        { "text": "拡張性" },
+        { "text": "保守性" }
+      ]
+    },
+    {
+      "text": "インフラ・環境",
+      "children": [{ "text": "クラウド/オンプレ" }, { "text": "環境構成（local/dev/stg/prod）" }]
+    },
+    {
+      "text": "使用規模",
+      "children": [
+        { "text": "想定ユーザー数" },
+        { "text": "データ量" },
+        { "text": "トラフィック/ピーク" }
+      ]
+    },
+    {
+      "text": "データ・エンティティ",
+      "children": [{ "text": "主要エンティティ" }, { "text": "不変条件" }]
+    },
+    { "text": "認可・権限モデル（simple / rbac / abac）" },
+    { "text": "マルチテナント要件（none / row_level / schema / database）" },
+    { "text": "外部連携", "children": [{ "text": "外部API" }, { "text": "既存システム連携" }] },
+    {
+      "text": "制約・前提",
+      "children": [
+        { "text": "予算" },
+        { "text": "期限" },
+        { "text": "技術制約" },
+        { "text": "法令・コンプラ" }
+      ]
+    },
+    { "text": "リスク・懸念" }
+  ]
+}

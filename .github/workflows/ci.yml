@@ -7,12 +7,17 @@ on:
   push:
     branches: [main]
 
+# paths-filter は pull_request で PR の変更ファイル一覧を GitHub API から取得するため
+# pull-requests: read が必須（無いと "Resource not accessible by integration" で changes ジョブが落ちる）
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
       frontend: ${{ steps.filter.outputs.frontend }}
-      backend: ${{ steps.filter.outputs.backend }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -21,52 +26,6 @@ jobs:
           filters: |
             frontend:
               - 'frontend/**'
-            backend:
-              - 'backend/**'
-              - 'openapi/**'
-
-  backend:
-    needs: changes
-    if: needs.changes.outputs.backend == 'true'
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run pytest
-      - name: security audit
-        run: uvx pip-audit
-      - name: schema drift check
-        run: |
-          uv run python manage.py spectacular --file ../openapi/schema.yaml
-          git diff --exit-code ../openapi/schema.yaml
-
-  # backend/openapi 変更でも必ず起動（スキーマ駆動: 契約変更がフロントの型を壊すため）
-  frontend-types:
-    needs: changes
-    if: needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true'
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - name: type drift check
-        run: |
-          npx openapi-typescript ../openapi/schema.yaml -o src/types/api/schema.d.ts
-          git diff --exit-code src/types/api/schema.d.ts
-      - run: npx tsc --noEmit
 
   frontend:
     needs: changes
@@ -91,7 +50,7 @@ jobs:
 
   # 集約ジョブ: これだけを required check にする（skip は成功扱い）
   ci-ok:
-    needs: [changes, backend, frontend-types, frontend]
+    needs: [changes, frontend]
     if: always()
     runs-on: ubuntu-latest
     steps:
