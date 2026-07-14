@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { MindmapDoc } from './types';
 import {
-  addSibling, addChild, editText, setStatus, deleteNode,
+  addSibling, addChild, editText, editNote, setStatus, deleteNode,
   moveUp, moveDown, indent, outdent, toggleCollapse,
 } from './tree-ops';
 
@@ -38,17 +38,26 @@ describe('tree-ops', () => {
     expect(input.nodes.a.text).toBe('A'); // 入力は不変
   });
 
+  it('editNote updates note without mutating input', () => {
+    const input = baseDoc();
+    const d = editNote(input, 'a', 'my note');
+    expect(d.nodes.a.note).toBe('my note');
+    expect(input.nodes.a.note).toBeUndefined(); // 入力は不変
+  });
+
   it('setStatus updates status', () => {
     const d = setStatus(baseDoc(), 'a', 'decided');
     expect(d.nodes.a.status).toBe('decided');
   });
 
   it('deleteNode removes node and descendants and unlinks from parent', () => {
-    let d = addChild(baseDoc(), 'a', 'a1', 'A1');
-    d = deleteNode(d, 'a');
+    const input = addChild(baseDoc(), 'a', 'a1', 'A1');
+    const d = deleteNode(input, 'a');
     expect(d.nodes.a).toBeUndefined();
     expect(d.nodes.a1).toBeUndefined();
     expect(d.nodes.root.childrenIds).toEqual(['b']);
+    expect(input.nodes.a).toBeDefined(); // 入力は不変
+    expect(input.nodes.a.parentId).toBe('root');
   });
 
   it('deleteNode refuses to delete root', () => {
