@@ -13,8 +13,10 @@ interface Callbacks {
 export function useKeyboard(cb: Callbacks): void {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      const editingId = useMindmapStore.getState().editingId;
-      const mode = editingId ? 'edit' : 'nav';
+      const { editingId, doc } = useMindmapStore.getState();
+      // editingId が doc 上に存在しない（空振り作成や undo で消えた等）場合は
+      // NodeCard の input が描画されないため、nav 扱いにしてキー入力を止めない
+      const mode = editingId && doc.nodes[editingId] ? 'edit' : 'nav';
       // 編集中の入力欄は NodeCard 内で処理するため、ここでは nav のみ扱う
       if (mode === 'edit') return;
       const binding = resolveBinding(e, mode);

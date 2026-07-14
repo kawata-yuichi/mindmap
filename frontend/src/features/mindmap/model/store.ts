@@ -93,13 +93,19 @@ export const useMindmapStore = create<State>((set, get) => {
     },
 
     addSibling: () => {
+      const { doc, selectedId } = get();
       const id = newId();
-      commit(ops.addSibling(get().doc, get().selectedId, id));
+      const next = ops.addSibling(doc, selectedId, id);
+      if (next === doc) return; // root など親が無い対象への追加は空振り
+      commit(next);
       set({ selectedId: id, editingId: id, selection: [] });
     },
     addChild: () => {
+      const { doc, selectedId } = get();
       const id = newId();
-      commit(ops.addChild(get().doc, get().selectedId, id));
+      const next = ops.addChild(doc, selectedId, id);
+      if (next === doc) return; // 対象ノードが存在しない場合の空振り
+      commit(next);
       set({ selectedId: id, editingId: id, selection: [] });
     },
 
@@ -138,12 +144,18 @@ export const useMindmapStore = create<State>((set, get) => {
     undo: () =>
       set((s) => {
         const h = histUndo(s.history);
-        return { history: h, doc: h.present };
+        const doc = h.present;
+        const selectedId = doc.nodes[s.selectedId] ? s.selectedId : doc.rootId;
+        const editingId = s.editingId && doc.nodes[s.editingId] ? s.editingId : null;
+        return { history: h, doc, selectedId, editingId };
       }),
     redo: () =>
       set((s) => {
         const h = histRedo(s.history);
-        return { history: h, doc: h.present };
+        const doc = h.present;
+        const selectedId = doc.nodes[s.selectedId] ? s.selectedId : doc.rootId;
+        const editingId = s.editingId && doc.nodes[s.editingId] ? s.editingId : null;
+        return { history: h, doc, selectedId, editingId };
       }),
 
     dispatch: (action) => {
