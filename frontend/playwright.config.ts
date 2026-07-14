@@ -8,5 +8,6 @@ export default defineConfig({
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: { MINDMAP_EXPORT_DIR: process.env.PLAYWRIGHT_EXPORT_DIR ?? './e2e/.artifacts' },
   },
 });
