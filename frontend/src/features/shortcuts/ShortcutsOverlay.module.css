@@ -1,0 +1,6 @@
+.backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.panel { background: #fff; border-radius: 12px; padding: 24px; max-height: 80vh; overflow: auto; width: min(720px, 90vw); }
+.group { margin-bottom: 16px; }
+.groupTitle { font-weight: 700; margin-bottom: 8px; }
+.row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #f1f5f9; }
+.combo { font-family: monospace; background: #f1f5f9; border-radius: 4px; padding: 0 6px; }
