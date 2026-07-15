@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitForElementToBeRemoved } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ProvidersTab } from './ProvidersTab';
 import { getAiSettings } from '@/lib/storage/ai-settings';
@@ -47,5 +47,13 @@ describe('ProvidersTab', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Claude' }));
     await userEvent.click(screen.getByRole('button', { name: 'ChatGPT' }));
     expect(screen.getByLabelText('ChatGPT API キー')).toHaveValue('sk-openai');
+  });
+
+  it('「保存しました」は約2秒で消える', async () => {
+    render(<ProvidersTab />);
+    await userEvent.click(screen.getByRole('button', { name: 'ChatGPT' }));
+    await userEvent.click(screen.getByRole('button', { name: '保存' }));
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    await waitForElementToBeRemoved(() => screen.queryByRole('status'), { timeout: 3500 });
   });
 });

@@ -23,14 +23,11 @@ function editsFrom(settings: ReturnType<typeof getAiSettings>): Edits {
 }
 
 export function ProvidersTab() {
-  const [settings, setSettings] = useState(getAiSettings);
-  const [edits, setEdits] = useState<Edits>(() => editsFrom(settings));
+  const [edits, setEdits] = useState<Edits>(() => editsFrom(getAiSettings()));
   // 開いた直後は「使用LLMを選ぶボタン」だけを見せる（明示的に選ぶと欄が出る）
   const [selected, setSelected] = useState<Provider | null>(null);
   const [saved, setSaved] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const refresh = () => setSettings(getAiSettings());
-  void settings; // activeProvider の即時永続化のみに使用（表示はボタンで代替）
 
   useEffect(
     () => () => {
@@ -42,7 +39,7 @@ export function ProvidersTab() {
   const choose = (p: Provider) => {
     setActiveProvider(p);
     setSelected(p);
-    refresh();
+    setSaved(false);
   };
 
   const save = () => {
@@ -50,7 +47,6 @@ export function ProvidersTab() {
       setProviderKey(p, edits[p].key);
       setProviderModel(p, edits[p].model);
     }
-    refresh();
     setSaved(true);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setSaved(false), 2000);
@@ -59,7 +55,6 @@ export function ProvidersTab() {
   const clear = (p: Provider) => {
     setProviderKey(p, null);
     setEdits((prev) => ({ ...prev, [p]: { ...prev[p], key: '' } }));
-    refresh();
   };
 
   return (
