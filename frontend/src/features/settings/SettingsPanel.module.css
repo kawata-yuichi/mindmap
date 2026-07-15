@@ -79,3 +79,18 @@
   border-color: var(--accent-strong);
   color: var(--on-accent);
 }
+.llmButtons {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.body button.llmActive {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-accent);
+}
+.savedNote {
+  color: var(--accent-strong);
+  font-size: 13px;
+  margin-top: 6px;
+}
