@@ -8,7 +8,7 @@ import { emptyDoc } from '@/features/mindmap/model/store-types';
 import { useProjectsStore } from '@/features/projects/projects-store';
 import { loadProjectDoc, saveProjectDoc, createProject, setActiveId } from '@/lib/storage/projects';
 import { loadSeed } from '@/features/seed/load-seed';
-import { getTemplate } from '@/lib/storage/template';
+import { getTemplateNodes, DEFAULT_TEMPLATE_ID } from '@/lib/storage/templates';
 import { fetchDoc } from '@/lib/mindmap-client';
 import { newId } from '@/lib/id';
 
@@ -34,7 +34,8 @@ export default function Page() {
         } catch {
           doc = null;
         }
-        const initial = doc ?? loadSeed('新規プロジェクト', newId, getTemplate());
+        const initial =
+          doc ?? loadSeed('新規プロジェクト', newId, getTemplateNodes(DEFAULT_TEMPLATE_ID) ?? []);
         createProject({ id, name: initial.projectName || '既定プロジェクト', doc: initial, now });
         setActiveId(id);
         refresh();

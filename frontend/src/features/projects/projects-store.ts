@@ -9,24 +9,28 @@ import {
   deleteProject,
 } from '@/lib/storage/projects';
 import { loadSeed } from '@/features/seed/load-seed';
-import { getTemplate } from '@/lib/storage/template';
+import { getTemplateNodes, DEFAULT_TEMPLATE_ID, BLANK_TEMPLATE_ID } from '@/lib/storage/templates';
 import { newId } from '@/lib/id';
 
 interface ProjectsState {
   projects: ProjectMeta[];
   activeId: string | null;
   refresh: () => void;
-  create: (name: string) => string;
+  create: (name: string, templateId?: string) => string;
   select: (id: string) => void;
   rename: (id: string, name: string) => void;
   remove: (id: string) => void;
 }
 
-// 新規プロジェクトの doc は「現行テンプレ」から生成する。
-function makeProject(name: string): string {
+// 新規プロジェクトの doc は指定テンプレ（省略時は既定・BLANK は空）から生成する。
+function makeProject(name: string, templateId: string = DEFAULT_TEMPLATE_ID): string {
   const id = newId();
   const now = new Date().toISOString();
-  const doc = loadSeed(name, newId, getTemplate());
+  const nodes =
+    templateId === BLANK_TEMPLATE_ID
+      ? []
+      : (getTemplateNodes(templateId) ?? getTemplateNodes(DEFAULT_TEMPLATE_ID) ?? []);
+  const doc = loadSeed(name, newId, nodes);
   createProject({ id, name, doc, now });
   setActiveId(id);
   return id;
@@ -38,8 +42,8 @@ export const useProjectsStore = create<ProjectsState>((set) => ({
 
   refresh: () => set({ projects: listProjects(), activeId: getActiveId() }),
 
-  create: (name) => {
-    const id = makeProject(name);
+  create: (name, templateId) => {
+    const id = makeProject(name, templateId);
     set({ projects: listProjects(), activeId: id });
     return id;
   },

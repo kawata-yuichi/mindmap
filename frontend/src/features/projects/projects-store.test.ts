@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useProjectsStore } from './projects-store';
+import { loadProjectDoc } from '@/lib/storage/projects';
+import { createTemplate, BLANK_TEMPLATE_ID } from '@/lib/storage/templates';
 
 beforeEach(() => {
   const store = new Map<string, string>();
@@ -49,5 +51,26 @@ describe('projects-store', () => {
     const s = useProjectsStore.getState();
     expect(s.projects.length).toBe(1); // 空にならず自動生成
     expect(s.activeId).toBe(s.projects[0].id);
+  });
+
+  it('create にテンプレIDを渡すとその内容で doc が生成される', () => {
+    createTemplate({
+      id: 'tpl1',
+      name: 'マイ',
+      nodes: [{ text: 'X', children: [{ text: 'Y' }] }],
+      now: '2026-07-15T00:00:00Z',
+    });
+    const id = useProjectsStore.getState().create('P', 'tpl1');
+    const doc = loadProjectDoc(id)!;
+    const rootChildren = doc.nodes[doc.rootId].childrenIds;
+    expect(rootChildren).toHaveLength(1);
+    expect(doc.nodes[rootChildren[0]].text).toBe('X');
+    expect(doc.nodes[rootChildren[0]].childrenIds).toHaveLength(1);
+  });
+
+  it('BLANK_TEMPLATE_ID ではルートのみの doc になる', () => {
+    const id = useProjectsStore.getState().create('P', BLANK_TEMPLATE_ID);
+    const doc = loadProjectDoc(id)!;
+    expect(doc.nodes[doc.rootId].childrenIds).toHaveLength(0);
   });
 });
