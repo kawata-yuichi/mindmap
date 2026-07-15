@@ -72,4 +72,20 @@ describe('templates storage', () => {
     resetDefaultTemplate(NOW);
     expect(getTemplateNodes(DEFAULT_TEMPLATE_ID)).toEqual(DEFAULT_TEMPLATE);
   });
+
+  it('createTemplate は同じ id なら置き換える（重複エントリを作らない）', () => {
+    createTemplate({ id: 't1', name: 'A', nodes: [{ text: 'X' }], now: NOW });
+    createTemplate({ id: 't1', name: 'B', nodes: [{ text: 'Y' }], now: NOW });
+    const matches = listTemplates().filter((t) => t.id === 't1');
+    expect(matches).toHaveLength(1);
+    expect(matches[0].name).toBe('B');
+    expect(getTemplateNodes('t1')).toEqual([{ text: 'Y' }]);
+  });
+
+  it('createTemplate は入力配列を clone して保存する', () => {
+    const input = [{ text: 'X' }];
+    createTemplate({ id: 't1', name: 'A', nodes: input, now: NOW });
+    input[0].text = 'MUTATED';
+    expect(getTemplateNodes('t1')).toEqual([{ text: 'X' }]);
+  });
 });

@@ -63,7 +63,7 @@ export function createTemplate(input: {
     nodes: structuredClone(input.nodes),
     updatedAt: input.now,
   };
-  save([...listTemplates(input.now), entry]);
+  save([...listTemplates(input.now).filter((t) => t.id !== input.id), entry]);
   return entry;
 }
 
