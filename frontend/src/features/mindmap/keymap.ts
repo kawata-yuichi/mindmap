@@ -22,7 +22,8 @@ export type ActionId =
   | 'palette'
   | 'save'
   | 'export'
-  | 'help';
+  | 'help'
+  | 'arrange';
 
 export interface KeyBinding {
   action: ActionId;

@@ -1,6 +1,13 @@
 'use client';
-import { useMemo } from 'react';
-import { ReactFlow, Background, MiniMap, Controls, type NodeProps } from '@xyflow/react';
+import { useMemo, useRef, useEffect } from 'react';
+import {
+  ReactFlow,
+  Background,
+  MiniMap,
+  Controls,
+  type NodeProps,
+  type ReactFlowInstance,
+} from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useMindmapStore } from './model/store';
 import { layoutDoc, type FlowNodeData } from './layout';
@@ -12,10 +19,16 @@ const nodeTypes = {
   ),
 };
 
-export function MindmapCanvas() {
+export function MindmapCanvas({ fitSignal = 0 }: { fitSignal?: number }) {
   const doc = useMindmapStore((s) => s.doc);
   const selectedId = useMindmapStore((s) => s.selectedId);
   const setSelected = (id: string) => useMindmapStore.setState({ selectedId: id });
+  const rf = useRef<ReactFlowInstance | null>(null);
+
+  // 自動整列: fitSignal が増えたら全体を画面にフィット
+  useEffect(() => {
+    if (fitSignal > 0) rf.current?.fitView({ duration: 300 });
+  }, [fitSignal]);
 
   const { nodes, edges } = useMemo(() => {
     const laid = layoutDoc(doc);
@@ -38,6 +51,11 @@ export function MindmapCanvas() {
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}
+      onInit={(inst) => {
+        // ReactFlow が nodes/edges から推論する具象ジェネリクスは、必須プロパティの
+        // 有無の違いにより既定の ReactFlowInstance と構造的に一致しないため明示キャスト。
+        rf.current = inst as ReactFlowInstance;
+      }}
       onNodeClick={(_, n) => setSelected(n.id)}
       fitView
       proOptions={{ hideAttribution: true }}

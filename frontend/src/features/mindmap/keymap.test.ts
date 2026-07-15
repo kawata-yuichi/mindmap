@@ -51,3 +51,10 @@ describe('resolveBinding', () => {
     }
   });
 });
+
+describe('arrange ショートカット', () => {
+  it('Shift+L で arrange を解決する', () => {
+    const e = { key: 'L', altKey: false, shiftKey: true, ctrlKey: false, metaKey: false };
+    expect(resolveBinding(e, 'nav')?.action).toBe('arrange');
+  });
+});

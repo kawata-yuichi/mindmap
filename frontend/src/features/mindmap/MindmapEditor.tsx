@@ -15,6 +15,7 @@ export function MindmapEditor() {
   const [showHelp, setShowHelp] = useState(false);
   const [showPalette, setShowPalette] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+  const [fitSignal, setFitSignal] = useState(0);
   const stagedCount = useMindmapStore((s) => s.stagedIds.length);
 
   useKeyboard(
@@ -32,6 +33,7 @@ export function MindmapEditor() {
             setBanner(`出力に失敗しました: ${e instanceof Error ? e.message : String(e)}`),
           );
       }, []),
+      onArrange: useCallback(() => setFitSignal((n) => n + 1), []),
     },
     !showPalette && !showHelp,
   );
@@ -54,7 +56,7 @@ export function MindmapEditor() {
 
   return (
     <div style={{ width: '100%', height: '100vh' }}>
-      <MindmapCanvas />
+      <MindmapCanvas fitSignal={fitSignal} />
       <ApiKeySettings />
       {stagedCount > 0 && (
         <div role="status" style={bannerStyle}>

@@ -116,4 +116,11 @@ export const keymap: KeyBinding[] = [
     mode: 'nav',
   },
   { action: 'help', combo: '?', group: 'ヘルプ', description: 'ショートカット一覧', mode: 'nav' },
+  {
+    action: 'arrange',
+    combo: 'Shift+l',
+    group: 'レイアウト',
+    description: '自動整列（全体を画面にフィット）',
+    mode: 'nav',
+  },
 ];
