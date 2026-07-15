@@ -7,6 +7,10 @@ import type { MindmapDoc } from './model/types';
 
 // React Flow は jsdom で計測できないため、キャンバスをスタブ化
 vi.mock('./MindmapCanvas', () => ({ MindmapCanvas: () => <div data-testid="canvas" /> }));
+// ダウンロードの DOM 副作用は download-markdown 側の単体テストで検証するためスタブ化
+vi.mock('@/features/export/download-markdown', () => ({
+  downloadRequirements: vi.fn(() => 'requirements.md'),
+}));
 
 function doc(): MindmapDoc {
   return {
@@ -71,14 +75,11 @@ describe('MindmapEditor keyboard', () => {
     vi.unstubAllGlobals();
   });
 
-  it('Cmd+E exports and shows the written path', async () => {
+  it('Cmd+E downloads requirements.md and shows the filename', async () => {
     useMindmapStore.setState({ selectedId: 'root', editingId: null });
     vi.stubGlobal(
       'fetch',
-      vi.fn(
-        async () =>
-          new Response(JSON.stringify({ path: '/repo/requirements.md' }), { status: 200 }),
-      ),
+      vi.fn(async () => new Response(JSON.stringify({ claudeAvailable: false }), { status: 200 })),
     );
     const { findByRole } = render(<MindmapEditor />);
     await userEvent.keyboard('{Meta>}e{/Meta}');

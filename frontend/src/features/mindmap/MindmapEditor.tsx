@@ -5,7 +5,7 @@ import { useKeyboard } from './use-keyboard';
 import { useMindmapStore } from './model/store';
 import { ShortcutsOverlay } from '@/features/shortcuts/ShortcutsOverlay';
 import { CommandPalette } from '@/features/ai/CommandPalette';
-import { exportDoc } from '@/lib/mindmap-client';
+import { downloadRequirements } from '@/features/export/download-markdown';
 import { fetchCapabilities } from '@/lib/ai-client';
 import { getAiSettings } from '@/lib/storage/ai-settings';
 import { computeAiEnabled } from '@/features/ai/ai-availability';
@@ -38,11 +38,12 @@ export function MindmapEditor() {
         if (id) saveProjectDoc(id, useMindmapStore.getState().doc, new Date().toISOString());
       }, []),
       onExport: useCallback(() => {
-        exportDoc(useMindmapStore.getState().doc)
-          .then((r) => setBanner(`出力しました: ${r.path}`))
-          .catch((e) =>
-            setBanner(`出力に失敗しました: ${e instanceof Error ? e.message : String(e)}`),
-          );
+        try {
+          const name = downloadRequirements(useMindmapStore.getState().doc);
+          setBanner(`ダウンロードしました: ${name}`);
+        } catch (e) {
+          setBanner(`出力に失敗しました: ${e instanceof Error ? e.message : String(e)}`);
+        }
       }, []),
       onArrange: useCallback(() => setFitSignal((n) => n + 1), []),
     },
