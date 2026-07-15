@@ -1,0 +1,54 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.panel {
+  background: #fff;
+  width: min(640px, 92vw);
+  max-height: 84vh;
+  overflow: auto;
+  border-radius: 10px;
+  padding: 16px;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+.tabs button {
+  border: none;
+  background: transparent;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.activeTab {
+  background: #e6f0ff;
+  font-weight: 600;
+}
+.close {
+  margin-left: auto;
+}
+.body fieldset {
+  margin: 10px 0;
+  border: 1px solid #eee;
+  border-radius: 8px;
+}
+.body label {
+  display: block;
+  margin: 6px 0 2px;
+  font-size: 13px;
+}
+.body input,
+.body select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px;
+}
