@@ -47,7 +47,9 @@ function NodeList({ nodes, onChange }: { nodes: SeedNode[]; onChange: (n: SeedNo
           />
           <button
             aria-label="子追加"
-            onClick={() => update(i, { ...n, children: [...(n.children ?? []), { text: '新項目' }] })}
+            onClick={() =>
+              update(i, { ...n, children: [...(n.children ?? []), { text: '新項目' }] })
+            }
           >
             ＋子
           </button>

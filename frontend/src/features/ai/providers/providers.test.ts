@@ -62,10 +62,9 @@ describe('createGeminiRunner', () => {
   it('POSTs to Gemini endpoint with key in query, correct body, returns text', async () => {
     const f = vi.fn(
       async () =>
-        new Response(
-          JSON.stringify({ candidates: [{ content: { parts: [{ text: 'ok' }] } }] }),
-          { status: 200 },
-        ),
+        new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'ok' }] } }] }), {
+          status: 200,
+        }),
     );
     vi.stubGlobal('fetch', f);
     const run = createGeminiRunner('gk');

@@ -1,7 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
-  getAiSettings, setActiveProvider, setProviderKey, setProviderModel,
-  activeConfig, isActiveConfigured, DEFAULT_MODELS,
+  getAiSettings,
+  setActiveProvider,
+  setProviderKey,
+  setProviderModel,
+  activeConfig,
+  isActiveConfigured,
+  DEFAULT_MODELS,
 } from './ai-settings';
 
 beforeEach(() => {
@@ -41,7 +46,10 @@ describe('ai-settings', () => {
   });
 
   it('壊れた/部分的な保存値でも既定へマージして落ちない', () => {
-    localStorage.setItem('mindmap.ai', JSON.stringify({ activeProvider: 'bogus', providers: { openai: { key: 'x' } } }));
+    localStorage.setItem(
+      'mindmap.ai',
+      JSON.stringify({ activeProvider: 'bogus', providers: { openai: { key: 'x' } } }),
+    );
     const s = getAiSettings();
     expect(s.activeProvider).toBe('claude'); // 不正値→既定
     expect(s.providers.openai.key).toBe('x');

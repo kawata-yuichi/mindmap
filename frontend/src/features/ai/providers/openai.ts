@@ -3,7 +3,8 @@ import type { RawRunner } from '@/features/ai/claude-runner';
 export function extractOpenAIText(json: unknown): string {
   const content = (json as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message
     ?.content;
-  if (typeof content !== 'string' || !content) throw new Error('OpenAI 応答に content がありません');
+  if (typeof content !== 'string' || !content)
+    throw new Error('OpenAI 応答に content がありません');
   return content;
 }
 

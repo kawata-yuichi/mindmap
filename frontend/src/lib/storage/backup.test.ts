@@ -5,7 +5,9 @@ import { setTemplate, getTemplate } from './template';
 import type { MindmapDoc } from '@/features/mindmap/model/types';
 
 const docOf = (name: string): MindmapDoc => ({
-  version: 1, projectName: name, rootId: 'r',
+  version: 1,
+  projectName: name,
+  rootId: 'r',
   nodes: { r: { id: 'r', text: name, parentId: null, childrenIds: [], status: 'todo' } },
 });
 

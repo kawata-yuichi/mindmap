@@ -27,7 +27,9 @@ export function DataTab() {
       const { imported } = importAll(data, new Date().toISOString());
       refresh();
       const activeId = getActiveId();
-      useMindmapStore.getState().loadDoc(activeId ? (loadProjectDoc(activeId) ?? emptyDoc) : emptyDoc);
+      useMindmapStore
+        .getState()
+        .loadDoc(activeId ? (loadProjectDoc(activeId) ?? emptyDoc) : emptyDoc);
       setMsg(`${imported} 件のプロジェクトを取り込みました`);
     } catch (e) {
       setMsg(`取り込み失敗: ${e instanceof Error ? e.message : String(e)}`);

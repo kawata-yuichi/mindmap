@@ -1,7 +1,13 @@
 import type { MindmapDoc } from '@/features/mindmap/model/types';
 import { MindmapDocSchema } from '@/features/mindmap/model/schema';
 import type { ProjectMeta } from './projects';
-import { listProjects, loadProjectDoc, createProject, deleteProject, setActiveId } from './projects';
+import {
+  listProjects,
+  loadProjectDoc,
+  createProject,
+  deleteProject,
+  setActiveId,
+} from './projects';
 import type { SeedNode } from '@/features/seed/load-seed';
 import { getTemplate, setTemplate } from './template';
 
