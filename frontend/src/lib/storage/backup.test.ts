@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { exportAll, importAll } from './backup';
 import { createProject, listProjects, loadProjectDoc } from './projects';
+import { setTemplate, getTemplate } from './template';
 import type { MindmapDoc } from '@/features/mindmap/model/types';
 
 const docOf = (name: string): MindmapDoc => ({
@@ -50,5 +51,20 @@ describe('backup', () => {
     expect(listProjects().filter((p) => p.id === 'p1').length).toBe(1);
     expect(listProjects().length).toBe(1);
     expect(loadProjectDoc('p1')?.projectName).toBe('A');
+  });
+
+  it('全件が不正な import は throw し、テンプレートも変更されない', () => {
+    setTemplate([{ text: 'CUSTOM' }]);
+    expect(() =>
+      importAll(
+        {
+          version: 1,
+          projects: [{ meta: { id: 'x', name: 'X' }, doc: { bogus: true } }],
+          template: [{ text: 'SHOULD_NOT_APPLY' }],
+        },
+        '2026-04-04T00:00:00Z',
+      ),
+    ).toThrow();
+    expect(getTemplate()).toEqual([{ text: 'CUSTOM' }]);
   });
 });

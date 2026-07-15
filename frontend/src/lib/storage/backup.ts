@@ -37,8 +37,8 @@ export function importAll(data: unknown, now: string): { imported: number } {
     if (!firstId) firstId = id;
     imported += 1;
   }
+  if (imported === 0) throw new Error('取り込めるプロジェクトがありませんでした');
   if (Array.isArray(d.template)) setTemplate(d.template);
   if (firstId) setActiveId(firstId);
-  if (imported === 0) throw new Error('取り込めるプロジェクトがありませんでした');
   return { imported };
 }

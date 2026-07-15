@@ -2,6 +2,9 @@
 import { useRef, useState } from 'react';
 import { exportAll, importAll } from '@/lib/storage/backup';
 import { useProjectsStore } from '@/features/projects/projects-store';
+import { getActiveId, loadProjectDoc } from '@/lib/storage/projects';
+import { useMindmapStore } from '@/features/mindmap/model/store';
+import { emptyDoc } from '@/features/mindmap/model/store-types';
 
 export function DataTab() {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -23,6 +26,8 @@ export function DataTab() {
       const data = JSON.parse(await file.text());
       const { imported } = importAll(data, new Date().toISOString());
       refresh();
+      const activeId = getActiveId();
+      useMindmapStore.getState().loadDoc(activeId ? (loadProjectDoc(activeId) ?? emptyDoc) : emptyDoc);
       setMsg(`${imported} 件のプロジェクトを取り込みました`);
     } catch (e) {
       setMsg(`取り込み失敗: ${e instanceof Error ? e.message : String(e)}`);
