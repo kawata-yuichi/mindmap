@@ -6,7 +6,9 @@ import { useMindmapStore } from './model/store';
 import { ShortcutsOverlay } from '@/features/shortcuts/ShortcutsOverlay';
 import { CommandPalette } from '@/features/ai/CommandPalette';
 import { ApiKeySettings } from '@/features/ai/ApiKeySettings';
-import { saveDoc, exportDoc } from '@/lib/mindmap-client';
+import { exportDoc } from '@/lib/mindmap-client';
+import { useProjectsStore } from '@/features/projects/projects-store';
+import { saveProjectDoc } from '@/lib/storage/projects';
 import { bannerStyle } from './editor-banner';
 
 export function MindmapEditor() {
@@ -19,7 +21,10 @@ export function MindmapEditor() {
     {
       onHelp: useCallback(() => setShowHelp(true), []),
       onPalette: useCallback(() => setShowPalette(true), []),
-      onSave: useCallback(() => void saveDoc(useMindmapStore.getState().doc), []),
+      onSave: useCallback(() => {
+        const id = useProjectsStore.getState().activeId;
+        if (id) saveProjectDoc(id, useMindmapStore.getState().doc, new Date().toISOString());
+      }, []),
       onExport: useCallback(() => {
         exportDoc(useMindmapStore.getState().doc)
           .then((r) => setBanner(`出力しました: ${r.path}`))
@@ -48,7 +53,7 @@ export function MindmapEditor() {
   }, [stagedCount]);
 
   return (
-    <div style={{ width: '100vw', height: '100vh' }}>
+    <div style={{ width: '100%', height: '100vh' }}>
       <MindmapCanvas />
       <ApiKeySettings />
       {stagedCount > 0 && (

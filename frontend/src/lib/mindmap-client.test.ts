@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { fetchDoc, saveDoc, exportDoc } from './mindmap-client';
+import { fetchDoc, exportDoc } from './mindmap-client';
 import type { MindmapDoc } from '@/features/mindmap/model/types';
 
 const doc: MindmapDoc = {
@@ -33,23 +33,6 @@ describe('mindmap-client', () => {
     );
     await expect(fetchDoc()).rejects.toThrow();
   });
-  it('saveDoc PUTs the document', async () => {
-    const f = vi.fn(async () => new Response('{"ok":true}', { status: 200 }));
-    vi.stubGlobal('fetch', f);
-    await saveDoc(doc);
-    expect(f).toHaveBeenCalledWith(
-      '/api/mindmap',
-      expect.objectContaining({
-        method: 'PUT',
-        headers: { 'content-type': 'application/json' },
-      }),
-    );
-    const [, init] = f.mock.calls[0] as unknown as [string, RequestInit];
-    const body = init.body as string;
-    expect(JSON.parse(body)).toEqual(doc);
-    expect(JSON.parse(body).rootId).toBe('root');
-  });
-
   it('exportDoc POSTs the doc to /api/export and returns the written path', async () => {
     const f = vi.fn(
       async () => new Response(JSON.stringify({ path: '/tmp/requirements.md' }), { status: 200 }),
