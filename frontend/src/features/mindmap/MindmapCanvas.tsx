@@ -58,6 +58,13 @@ export function MindmapCanvas({ fitSignal = 0 }: { fitSignal?: number }) {
       }}
       onNodeClick={(_, n) => setSelected(n.id)}
       fitView
+      // キーボード操作はアプリ独自の keymap（use-keyboard）に一元化する。
+      // xyflow 組み込みのキーボード a11y（wrapper への tabIndex/フォーカス＋矢印キーでの
+      // ノード移動＋Enter/Space 選択）が有効だと、ノードクリック後に wrapper がフォーカスを
+      // 持ち、矢印キーでノード座標が動く／編集 input にフォーカスが渡らず editingId が残留して
+      // 全ショートカットが edit モード判定で死ぬ、という競合が起きる。
+      disableKeyboardA11y
+      nodesFocusable={false}
       proOptions={{ hideAttribution: true }}
     >
       <Background />

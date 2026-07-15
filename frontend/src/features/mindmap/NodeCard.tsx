@@ -31,10 +31,24 @@ export function NodeCard({
   }
 
   useEffect(() => {
-    if (editing) {
-      ref.current?.focus();
-      ref.current?.select();
-    }
+    if (!editing) return;
+    // xyflow は寸法測定が終わるまでノードを visibility:hidden で描画するため、
+    // マウント直後の focus() はブラウザに無視されることがある（activeElement が
+    // body のままになり、editingId が残留して全ショートカットが死ぬ）。
+    // 実際にフォーカスが取れるまで rAF でリトライし、成功したら select する。
+    let raf = 0;
+    const tryFocus = () => {
+      const el = ref.current;
+      if (!el) return;
+      el.focus();
+      if (document.activeElement === el) {
+        el.select();
+        return;
+      }
+      raf = requestAnimationFrame(tryFocus);
+    };
+    tryFocus();
+    return () => cancelAnimationFrame(raf);
   }, [editing]);
 
   const cls = [
