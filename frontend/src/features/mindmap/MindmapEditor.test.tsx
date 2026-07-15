@@ -46,18 +46,29 @@ describe('MindmapEditor keyboard', () => {
 
   it('Mod+K opens the command palette', async () => {
     useMindmapStore.setState({ selectedId: 'root', editingId: null });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ claudeAvailable: true }), { status: 200 })),
+    );
     const { findByRole } = render(<MindmapEditor />);
     await userEvent.keyboard('{Meta>}k{/Meta}');
     const dialog = await findByRole('dialog');
     expect(dialog).toHaveTextContent('次に決める内容を提案');
+    vi.unstubAllGlobals();
   });
 
   it('does not navigate the map while the palette is open', async () => {
     useMindmapStore.setState({ selectedId: 'root', editingId: null });
-    render(<MindmapEditor />);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ claudeAvailable: true }), { status: 200 })),
+    );
+    const { findByRole } = render(<MindmapEditor />);
     await userEvent.keyboard('{Meta>}k{/Meta}');
+    await findByRole('dialog');
     await userEvent.keyboard('{ArrowDown}');
     expect(useMindmapStore.getState().selectedId).toBe('root');
+    vi.unstubAllGlobals();
   });
 
   it('Cmd+E exports and shows the written path', async () => {

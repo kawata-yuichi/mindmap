@@ -5,8 +5,10 @@ import { useKeyboard } from './use-keyboard';
 import { useMindmapStore } from './model/store';
 import { ShortcutsOverlay } from '@/features/shortcuts/ShortcutsOverlay';
 import { CommandPalette } from '@/features/ai/CommandPalette';
-import { ApiKeySettings } from '@/features/ai/ApiKeySettings';
 import { exportDoc } from '@/lib/mindmap-client';
+import { fetchCapabilities } from '@/lib/ai-client';
+import { getAiSettings } from '@/lib/storage/ai-settings';
+import { computeAiEnabled } from '@/features/ai/ai-availability';
 import { useProjectsStore } from '@/features/projects/projects-store';
 import { saveProjectDoc } from '@/lib/storage/projects';
 import { bannerStyle } from './editor-banner';
@@ -16,12 +18,21 @@ export function MindmapEditor() {
   const [showPalette, setShowPalette] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
   const [fitSignal, setFitSignal] = useState(0);
+  const [caps, setCaps] = useState({ claudeAvailable: false });
   const stagedCount = useMindmapStore((s) => s.stagedIds.length);
+
+  useEffect(() => {
+    void fetchCapabilities().then(setCaps);
+  }, []);
 
   useKeyboard(
     {
       onHelp: useCallback(() => setShowHelp(true), []),
-      onPalette: useCallback(() => setShowPalette(true), []),
+      onPalette: useCallback(() => {
+        const { enabled, reason } = computeAiEnabled(getAiSettings(), caps);
+        if (enabled) setShowPalette(true);
+        else setBanner(reason);
+      }, [caps]),
       onSave: useCallback(() => {
         const id = useProjectsStore.getState().activeId;
         if (id) saveProjectDoc(id, useMindmapStore.getState().doc, new Date().toISOString());
@@ -57,7 +68,6 @@ export function MindmapEditor() {
   return (
     <div style={{ width: '100%', height: '100vh' }}>
       <MindmapCanvas fitSignal={fitSignal} />
-      <ApiKeySettings />
       {stagedCount > 0 && (
         <div role="status" style={bannerStyle}>
           AI提案 {stagedCount} 件（Cmd/Ctrl+Enter: 確定 / Esc: 取消）
