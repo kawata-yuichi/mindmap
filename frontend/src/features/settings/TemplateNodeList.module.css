@@ -1,0 +1,33 @@
+.list {
+  list-style: none;
+  padding-left: 16px;
+}
+.item {
+  margin: 4px 0;
+}
+/* トップレベルのカテゴリ間は余白＋区切り線で切れ目を明示する */
+.topItem {
+  margin: 4px 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.toggle {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--muted);
+  width: 20px;
+  padding: 0;
+}
+.toggle:hover {
+  color: var(--accent-strong);
+}
+.togglePlaceholder {
+  display: inline-block;
+  width: 20px;
+}
