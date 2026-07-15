@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { ProvidersTab } from './ProvidersTab';
+import { TemplateTab } from './TemplateTab';
 import styles from './SettingsPanel.module.css';
 
 type Tab = 'providers' | 'template' | 'data';
@@ -36,7 +37,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         </div>
         <div className={styles.body}>
           {tab === 'providers' && <ProvidersTab />}
-          {tab === 'template' && <div>（テンプレート編集は Task 7 で実装）</div>}
+          {tab === 'template' && <TemplateTab />}
           {tab === 'data' && <div>（データ入出力は Task 8 で実装）</div>}
         </div>
       </div>
