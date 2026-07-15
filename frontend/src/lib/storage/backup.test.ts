@@ -100,4 +100,24 @@ describe('backup', () => {
     importAll(legacy, '2026-02-02T00:00:00Z');
     expect(getTemplateNodes(DEFAULT_TEMPLATE_ID)).toEqual([{ text: '旧形式' }]);
   });
+
+  it('不正な TemplateEntry はスキップされ、正しいものだけ取り込まれる', () => {
+    createProject({ id: 'p1', name: 'A', doc: docOf('A'), now: '2026-01-01T00:00:00Z' });
+    const b = exportAll();
+    importAll(
+      {
+        version: 1,
+        projects: b.projects,
+        templates: [
+          { id: 42, name: 'bad-id', nodes: [] },
+          { id: 'ok1', name: 7, nodes: [] },
+          { id: 'ok2', name: 'no-nodes', nodes: 'x' },
+          { id: 'good', name: '正しい', nodes: [{ text: 'X' }] },
+        ],
+      } as unknown,
+      '2026-05-05T00:00:00Z',
+    );
+    expect(listTemplates().map((t) => t.id)).toEqual(['default', 'good']);
+    expect(getTemplateNodes('good')).toEqual([{ text: 'X' }]);
+  });
 });
