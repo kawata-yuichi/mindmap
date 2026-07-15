@@ -13,15 +13,6 @@ export async function fetchDoc(): Promise<MindmapDoc | null> {
   return parsed.data;
 }
 
-export async function saveDoc(doc: MindmapDoc): Promise<void> {
-  const res = await fetch('/api/mindmap', {
-    method: 'PUT',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(doc),
-  });
-  if (!res.ok) throw new Error(`saveDoc failed: ${res.status}`);
-}
-
 export async function exportDoc(doc: MindmapDoc): Promise<{ path: string }> {
   const res = await fetch('/api/export', {
     method: 'POST',

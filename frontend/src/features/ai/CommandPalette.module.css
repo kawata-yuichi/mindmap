@@ -21,7 +21,8 @@
   cursor: pointer;
 }
 .active {
-  background: #eef2ff;
+  background: var(--accent-weak);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 .desc {
   color: #6b7280;
@@ -34,6 +35,11 @@
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   font-size: 14px;
+}
+.input:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
 }
 .status {
   margin-top: 10px;

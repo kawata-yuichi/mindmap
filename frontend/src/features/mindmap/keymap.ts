@@ -15,6 +15,8 @@ export type ActionId =
   | 'outdent'
   | 'indent'
   | 'toggle-collapse'
+  | 'collapse'
+  | 'expand'
   | 'extend-up'
   | 'extend-down'
   | 'undo'
@@ -22,7 +24,8 @@ export type ActionId =
   | 'palette'
   | 'save'
   | 'export'
-  | 'help';
+  | 'help'
+  | 'arrange';
 
 export interface KeyBinding {
   action: ActionId;

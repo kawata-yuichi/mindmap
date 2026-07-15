@@ -8,6 +8,7 @@ interface Callbacks {
   onPalette: () => void;
   onSave: () => void;
   onExport: () => void;
+  onArrange: () => void;
 }
 
 export function useKeyboard(cb: Callbacks, enabled = true): void {
@@ -35,6 +36,9 @@ export function useKeyboard(cb: Callbacks, enabled = true): void {
           return;
         case 'export':
           cb.onExport();
+          return;
+        case 'arrange':
+          cb.onArrange();
           return;
         case 'edit':
           useMindmapStore.getState().beginEdit();

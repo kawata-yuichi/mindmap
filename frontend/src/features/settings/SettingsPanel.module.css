@@ -1,0 +1,96 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.panel {
+  background: #fff;
+  width: min(640px, 92vw);
+  max-height: 84vh;
+  overflow: auto;
+  border-radius: 10px;
+  padding: 16px;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+.tabs button {
+  border: none;
+  background: transparent;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.tabs button:hover {
+  background: var(--accent-weak);
+}
+.activeTab {
+  background: var(--accent-weak);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.close {
+  margin-left: auto;
+}
+.body fieldset {
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.body label {
+  display: block;
+  margin: 6px 0 2px;
+  font-size: 13px;
+}
+.body input,
+.body select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.body input:focus,
+.body select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+/* 3タブ内の操作ボタン（保存/クリア/＋カテゴリ追加/子/削除/エクスポート/インポート/既定に戻す）を統一 */
+.body button {
+  padding: 6px 12px;
+  margin: 4px 6px 4px 0;
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+  background: var(--accent-weak);
+  color: var(--accent-strong);
+  cursor: pointer;
+  font-size: 13px;
+}
+.body button:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-accent);
+}
+.llmButtons {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.body button.llmActive {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-accent);
+}
+.savedNote {
+  color: var(--accent-strong);
+  font-size: 13px;
+  margin-top: 6px;
+}

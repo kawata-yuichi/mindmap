@@ -21,6 +21,7 @@
 .groupTitle {
   font-weight: 700;
   margin-bottom: 8px;
+  color: var(--accent-strong);
 }
 .row {
   display: flex;
@@ -30,7 +31,8 @@
 }
 .combo {
   font-family: monospace;
-  background: #f1f5f9;
+  background: var(--accent-weak);
+  border: 1px solid var(--accent-border);
   border-radius: 4px;
   padding: 0 6px;
 }
