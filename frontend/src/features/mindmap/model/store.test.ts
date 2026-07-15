@@ -15,6 +15,23 @@ function doc(): MindmapDoc {
   };
 }
 
+// root ── a ── a1, a2 / b ── b1（同深さ移動の親またぎ検証用）
+function deepDoc(): MindmapDoc {
+  return {
+    version: 1,
+    projectName: 't',
+    rootId: 'root',
+    nodes: {
+      root: { id: 'root', text: 'r', parentId: null, childrenIds: ['a', 'b'], status: 'todo' },
+      a: { id: 'a', text: 'A', parentId: 'root', childrenIds: ['a1', 'a2'], status: 'todo' },
+      a1: { id: 'a1', text: 'A1', parentId: 'a', childrenIds: [], status: 'todo' },
+      a2: { id: 'a2', text: 'A2', parentId: 'a', childrenIds: [], status: 'todo' },
+      b: { id: 'b', text: 'B', parentId: 'root', childrenIds: ['b1'], status: 'todo' },
+      b1: { id: 'b1', text: 'B1', parentId: 'b', childrenIds: [], status: 'todo' },
+    },
+  };
+}
+
 describe('useMindmapStore', () => {
   beforeEach(() => useMindmapStore.getState().loadDoc(doc()));
 
@@ -57,6 +74,46 @@ describe('useMindmapStore', () => {
 
     useMindmapStore.getState().addChild();
     expect(useMindmapStore.getState().history.past).toHaveLength(1);
+  });
+
+  it('navDown/navUp move across parents at the same depth (visible tree order)', () => {
+    useMindmapStore.getState().loadDoc(deepDoc());
+    useMindmapStore.setState({ selectedId: 'a2' });
+    useMindmapStore.getState().navDown();
+    expect(useMindmapStore.getState().selectedId).toBe('b1');
+    useMindmapStore.getState().navUp();
+    expect(useMindmapStore.getState().selectedId).toBe('a2');
+  });
+
+  it('navDown/navUp stop at the ends of the same-depth sequence', () => {
+    useMindmapStore.getState().loadDoc(deepDoc());
+    useMindmapStore.setState({ selectedId: 'b1' });
+    useMindmapStore.getState().navDown();
+    expect(useMindmapStore.getState().selectedId).toBe('b1');
+    useMindmapStore.setState({ selectedId: 'a1' });
+    useMindmapStore.getState().navUp();
+    expect(useMindmapStore.getState().selectedId).toBe('a1');
+  });
+
+  it('navDown does not descend into children (same depth only)', () => {
+    useMindmapStore.getState().loadDoc(deepDoc());
+    useMindmapStore.setState({ selectedId: 'a' });
+    useMindmapStore.getState().navDown();
+    expect(useMindmapStore.getState().selectedId).toBe('b');
+  });
+
+  it('collapse/expand set collapsed directionally without history noise', () => {
+    useMindmapStore.getState().loadDoc(deepDoc());
+    useMindmapStore.setState({ selectedId: 'a' });
+    useMindmapStore.getState().dispatch('collapse');
+    expect(useMindmapStore.getState().doc.nodes.a.collapsed).toBe(true);
+    expect(useMindmapStore.getState().history.past).toHaveLength(1);
+    // 既に折りたたみ済み → no-op（履歴に積まない）
+    useMindmapStore.getState().dispatch('collapse');
+    expect(useMindmapStore.getState().history.past).toHaveLength(1);
+    useMindmapStore.getState().dispatch('expand');
+    expect(useMindmapStore.getState().doc.nodes.a.collapsed).toBe(false);
+    expect(useMindmapStore.getState().history.past).toHaveLength(2);
   });
 
   it('navigation clears multi-selection', () => {

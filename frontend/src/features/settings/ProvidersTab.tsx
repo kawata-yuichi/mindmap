@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   getAiSettings,
   setActiveProvider,
@@ -7,6 +7,7 @@ import {
   setProviderModel,
   type Provider,
 } from '@/lib/storage/ai-settings';
+import styles from './SettingsPanel.module.css';
 
 const LABELS: Record<Provider, string> = { claude: 'Claude', openai: 'ChatGPT', gemini: 'Gemini' };
 const ORDER: Provider[] = ['claude', 'openai', 'gemini'];
@@ -22,68 +23,91 @@ function editsFrom(settings: ReturnType<typeof getAiSettings>): Edits {
 }
 
 export function ProvidersTab() {
-  const [settings, setSettings] = useState(getAiSettings);
-  const [edits, setEdits] = useState<Edits>(() => editsFrom(settings));
-  const refresh = () => setSettings(getAiSettings());
+  const [edits, setEdits] = useState<Edits>(() => editsFrom(getAiSettings()));
+  // 開いた直後は「使用LLMを選ぶボタン」だけを見せる（明示的に選ぶと欄が出る）
+  const [selected, setSelected] = useState<Provider | null>(null);
+  const [saved, setSaved] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  const choose = (p: Provider) => {
+    setActiveProvider(p);
+    setSelected(p);
+    setSaved(false);
+  };
 
   const save = () => {
     for (const p of ORDER) {
       setProviderKey(p, edits[p].key);
       setProviderModel(p, edits[p].model);
     }
-    refresh();
+    setSaved(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setSaved(false), 2000);
   };
 
   const clear = (p: Provider) => {
     setProviderKey(p, null);
     setEdits((prev) => ({ ...prev, [p]: { ...prev[p], key: '' } }));
-    refresh();
   };
 
   return (
     <div>
-      <label htmlFor="active-provider">使用プロバイダ</label>
-      <select
-        id="active-provider"
-        value={settings.activeProvider}
-        onChange={(e) => {
-          setActiveProvider(e.target.value as Provider);
-          refresh();
-        }}
-      >
+      <p id="llm-label">使用LLM</p>
+      <div role="group" aria-labelledby="llm-label" className={styles.llmButtons}>
         {ORDER.map((p) => (
-          <option key={p} value={p}>
+          <button
+            key={p}
+            className={selected === p ? styles.llmActive : ''}
+            aria-pressed={selected === p}
+            onClick={() => choose(p)}
+          >
             {LABELS[p]}
-          </option>
+          </button>
         ))}
-      </select>
-
-      {ORDER.map((p) => (
-        <fieldset key={p}>
-          <legend>{LABELS[p]}</legend>
-          <label htmlFor={`key-${p}`}>{LABELS[p]} API キー</label>
+      </div>
+      {selected && (
+        <fieldset>
+          <legend>{LABELS[selected]}</legend>
+          <label htmlFor={`key-${selected}`}>{LABELS[selected]} API キー</label>
           <input
-            id={`key-${p}`}
+            id={`key-${selected}`}
             type="password"
-            value={edits[p].key}
+            value={edits[selected].key}
             onChange={(e) =>
-              setEdits((prev) => ({ ...prev, [p]: { ...prev[p], key: e.target.value } }))
+              setEdits((prev) => ({
+                ...prev,
+                [selected]: { ...prev[selected], key: e.target.value },
+              }))
             }
             placeholder="未設定"
           />
-          <label htmlFor={`model-${p}`}>モデル</label>
+          <label htmlFor={`model-${selected}`}>モデル</label>
           <input
-            id={`model-${p}`}
-            value={edits[p].model}
+            id={`model-${selected}`}
+            value={edits[selected].model}
             onChange={(e) =>
-              setEdits((prev) => ({ ...prev, [p]: { ...prev[p], model: e.target.value } }))
+              setEdits((prev) => ({
+                ...prev,
+                [selected]: { ...prev[selected], model: e.target.value },
+              }))
             }
           />
-          <button onClick={() => clear(p)}>クリア</button>
+          <button onClick={() => clear(selected)}>クリア</button>
+          <button onClick={save}>保存</button>
+          {saved && (
+            <p role="status" className={styles.savedNote}>
+              ✓ 保存しました
+            </p>
+          )}
         </fieldset>
-      ))}
-
-      <button onClick={save}>保存</button>
+      )}
     </div>
   );
 }

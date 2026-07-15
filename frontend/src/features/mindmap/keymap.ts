@@ -15,6 +15,8 @@ export type ActionId =
   | 'outdent'
   | 'indent'
   | 'toggle-collapse'
+  | 'collapse'
+  | 'expand'
   | 'extend-up'
   | 'extend-down'
   | 'undo'

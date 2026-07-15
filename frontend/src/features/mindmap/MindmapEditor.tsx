@@ -11,7 +11,7 @@ import { getAiSettings } from '@/lib/storage/ai-settings';
 import { computeAiEnabled } from '@/features/ai/ai-availability';
 import { useProjectsStore } from '@/features/projects/projects-store';
 import { saveProjectDoc } from '@/lib/storage/projects';
-import { bannerStyle } from './editor-banner';
+import { bannerStyle, bannerRowStyle, bannerTextStyle, bannerCloseStyle } from './editor-banner';
 
 export function MindmapEditor() {
   const [showHelp, setShowHelp] = useState(false);
@@ -74,8 +74,15 @@ export function MindmapEditor() {
         </div>
       )}
       {banner && (
-        <div role="status" style={{ ...bannerStyle, bottom: 56 }} onClick={() => setBanner(null)}>
-          {banner}
+        <div
+          role="status"
+          style={{ ...bannerRowStyle, bottom: 56 }}
+          onClick={() => setBanner(null)}
+        >
+          <span style={bannerTextStyle}>{banner}</span>
+          <button aria-label="閉じる" style={bannerCloseStyle} onClick={() => setBanner(null)}>
+            ✕
+          </button>
         </div>
       )}
       {showPalette && <CommandPalette onClose={() => setShowPalette(false)} />}

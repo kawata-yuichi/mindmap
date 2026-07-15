@@ -29,8 +29,12 @@
   cursor: pointer;
   border-radius: 6px;
 }
+.tabs button:hover {
+  background: var(--accent-weak);
+}
 .activeTab {
-  background: #e6f0ff;
+  background: var(--accent-weak);
+  color: var(--accent-strong);
   font-weight: 600;
 }
 .close {
@@ -38,7 +42,7 @@
 }
 .body fieldset {
   margin: 10px 0;
-  border: 1px solid #eee;
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 .body label {
@@ -51,4 +55,42 @@
   width: 100%;
   box-sizing: border-box;
   padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.body input:focus,
+.body select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+/* 3タブ内の操作ボタン（保存/クリア/＋カテゴリ追加/子/削除/エクスポート/インポート/既定に戻す）を統一 */
+.body button {
+  padding: 6px 12px;
+  margin: 4px 6px 4px 0;
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+  background: var(--accent-weak);
+  color: var(--accent-strong);
+  cursor: pointer;
+  font-size: 13px;
+}
+.body button:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-accent);
+}
+.llmButtons {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.body button.llmActive {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-accent);
+}
+.savedNote {
+  color: var(--accent-strong);
+  font-size: 13px;
+  margin-top: 6px;
 }

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo } from 'react';
 import { keymap } from '@/features/mindmap/keymap';
+import { comboLabel } from './format-combo';
 import styles from './ShortcutsOverlay.module.css';
 
 export function ShortcutsOverlay({ onClose }: { onClose: () => void }) {
@@ -40,7 +41,7 @@ export function ShortcutsOverlay({ onClose }: { onClose: () => void }) {
             {items.map((b) => (
               <div key={`${b.action}-${b.combo}`} className={styles.row}>
                 <span>{b.description}</span>
-                <span className={styles.combo}>{b.combo === ' ' ? 'Space' : b.combo}</span>
+                <span className={styles.combo}>{comboLabel(b.combo)}</span>
               </div>
             ))}
           </div>

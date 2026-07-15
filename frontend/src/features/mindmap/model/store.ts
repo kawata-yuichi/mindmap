@@ -15,12 +15,11 @@ export const useMindmapStore = create<MindmapState>((set, get) => {
     set((s) => ({ doc: next, history: pushHistory(s.history, next) }));
   };
 
-  const navVisible = (delta: number) => {
+  // 上下ナビ: 同じ深さのノードを可視ツリー順で移動する（親をまたぐ・端で停止）
+  const navSameDepth = (delta: number) => {
     const { doc, selectedId } = get();
-    const vis = sel.visibleNodeIds(doc);
-    const i = vis.indexOf(selectedId);
-    const t = i + delta;
-    if (t >= 0 && t < vis.length) set({ selectedId: vis[t], selection: [] });
+    const t = sel.getSameDepthNeighbor(doc, selectedId, delta);
+    if (t) set({ selectedId: t, selection: [] });
   };
 
   return {
@@ -43,8 +42,8 @@ export const useMindmapStore = create<MindmapState>((set, get) => {
         history: initHistory(doc),
       }),
 
-    navUp: () => navVisible(-1),
-    navDown: () => navVisible(1),
+    navUp: () => navSameDepth(-1),
+    navDown: () => navSameDepth(1),
     navParent: () => {
       const p = sel.getParent(get().doc, get().selectedId);
       if (p) set({ selectedId: p.id, selection: [] });
@@ -94,6 +93,8 @@ export const useMindmapStore = create<MindmapState>((set, get) => {
     indent: () => commit(ops.indent(get().doc, get().selectedId)),
     outdent: () => commit(ops.outdent(get().doc, get().selectedId)),
     toggleCollapse: () => commit(ops.toggleCollapse(get().doc, get().selectedId)),
+    collapse: () => commit(ops.setCollapsed(get().doc, get().selectedId, true)),
+    expand: () => commit(ops.setCollapsed(get().doc, get().selectedId, false)),
 
     extendUp: () => {
       const { doc, selectedId, selection } = get();
@@ -139,6 +140,8 @@ export const useMindmapStore = create<MindmapState>((set, get) => {
         indent: a.indent,
         outdent: a.outdent,
         'toggle-collapse': a.toggleCollapse,
+        collapse: a.collapse,
+        expand: a.expand,
         'extend-up': a.extendUp,
         'extend-down': a.extendDown,
         undo: a.undo,

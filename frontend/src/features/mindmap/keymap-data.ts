@@ -5,14 +5,14 @@ export const keymap: KeyBinding[] = [
     action: 'nav-up',
     combo: 'ArrowUp',
     group: 'ナビゲーション',
-    description: '前の兄弟へ移動',
+    description: '同じ階層の前のノードへ（親をまたぐ）',
     mode: 'nav',
   },
   {
     action: 'nav-down',
     combo: 'ArrowDown',
     group: 'ナビゲーション',
-    description: '次の兄弟へ移動',
+    description: '同じ階層の次のノードへ（親をまたぐ）',
     mode: 'nav',
   },
   {
@@ -82,6 +82,20 @@ export const keymap: KeyBinding[] = [
     combo: ' ',
     group: '構造',
     description: '折りたたみ/展開',
+    mode: 'nav',
+  },
+  {
+    action: 'collapse',
+    combo: 'Shift+ArrowLeft',
+    group: '構造',
+    description: '選択ノードを折りたたむ',
+    mode: 'nav',
+  },
+  {
+    action: 'expand',
+    combo: 'Shift+ArrowRight',
+    group: '構造',
+    description: '選択ノードを展開する',
     mode: 'nav',
   },
   {

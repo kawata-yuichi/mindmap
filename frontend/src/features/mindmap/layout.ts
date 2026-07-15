@@ -20,13 +20,15 @@ export interface LaidOutEdge {
   target: string;
 }
 
+// NodeCard.module.css の .card { width: 220px } と一致させること（実寸とズレると重なる）
 const NODE_W = 220;
-const NODE_H = 48;
+// 2行クランプ時の実寸（padding 8*2 + border 2*2 + 2行分のテキスト）を包含する高さ
+const NODE_H = 58;
 
 export function layoutDoc(doc: MindmapDoc): { nodes: LaidOutNode[]; edges: LaidOutEdge[] } {
   const visible = new Set(visibleNodeIds(doc));
   const g = new dagre.graphlib.Graph();
-  g.setGraph({ rankdir: 'LR', nodesep: 24, ranksep: 80 });
+  g.setGraph({ rankdir: 'LR', nodesep: 28, ranksep: 90 });
   g.setDefaultEdgeLabel(() => ({}));
 
   const edges: LaidOutEdge[] = [];

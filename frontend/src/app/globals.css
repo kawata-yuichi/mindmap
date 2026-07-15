@@ -1,6 +1,14 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* アクセント（オレンジ基準色: NodeCard .todo の #f59e0b） */
+  --accent: #f59e0b;
+  --accent-strong: #ea580c; /* 塗り＋白文字用（コントラスト確保） */
+  --accent-weak: #fff7ed;
+  --accent-border: #fed7aa;
+  --on-accent: #fff;
+  --border: #e5e7eb;
+  --muted: #6b7280;
 }
 
 @media (prefers-color-scheme: dark) {

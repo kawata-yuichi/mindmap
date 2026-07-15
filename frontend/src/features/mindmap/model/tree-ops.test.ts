@@ -13,6 +13,7 @@ import {
   indent,
   outdent,
   toggleCollapse,
+  setCollapsed,
 } from './tree-ops';
 
 function baseDoc(): MindmapDoc {
@@ -107,6 +108,26 @@ describe('tree-ops', () => {
     const d = toggleCollapse(baseDoc(), 'a');
     expect(d.nodes.a.collapsed).toBe(true);
     expect(toggleCollapse(d, 'a').nodes.a.collapsed).toBe(false);
+  });
+
+  it('setCollapsed sets collapse state directionally', () => {
+    const d0 = addChild(baseDoc(), 'a', 'a1', 'A1');
+    const d1 = setCollapsed(d0, 'a', true);
+    expect(d1.nodes.a.collapsed).toBe(true);
+    const d2 = setCollapsed(d1, 'a', false);
+    expect(d2.nodes.a.collapsed).toBe(false);
+  });
+
+  it('setCollapsed is a no-op (same reference) when already in that state', () => {
+    const d0 = addChild(baseDoc(), 'a', 'a1', 'A1');
+    expect(setCollapsed(d0, 'a', false)).toBe(d0);
+    const d1 = setCollapsed(d0, 'a', true);
+    expect(setCollapsed(d1, 'a', true)).toBe(d1);
+  });
+
+  it('setCollapsed is a no-op on nodes without children', () => {
+    const d0 = baseDoc();
+    expect(setCollapsed(d0, 'b', true)).toBe(d0);
   });
 
   it('setOrigin sets and clears the origin field immutably', () => {
