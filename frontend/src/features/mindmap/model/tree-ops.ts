@@ -130,6 +130,15 @@ export function outdent(doc: MindmapDoc, id: string): MindmapDoc {
   return d;
 }
 
+// 折りたたみ状態を方向付きで設定する。子が無い・既に同状態の場合は no-op（同一参照を返す）。
+export function setCollapsed(doc: MindmapDoc, id: string, collapsed: boolean): MindmapDoc {
+  const n = doc.nodes[id];
+  if (!n || n.childrenIds.length === 0 || !!n.collapsed === collapsed) return doc;
+  const d = clone(doc);
+  d.nodes[id] = { ...d.nodes[id], collapsed };
+  return d;
+}
+
 export function toggleCollapse(doc: MindmapDoc, id: string): MindmapDoc {
   if (!doc.nodes[id]) return doc;
   const d = clone(doc);

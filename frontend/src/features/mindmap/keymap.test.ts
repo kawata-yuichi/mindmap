@@ -58,3 +58,21 @@ describe('arrange ショートカット', () => {
     expect(resolveBinding(e, 'nav')?.action).toBe('arrange');
   });
 });
+
+describe('矢印キー再設計', () => {
+  it('Shift+ArrowLeft は collapse、Shift+ArrowRight は expand に解決する', () => {
+    expect(resolveBinding(ev({ key: 'ArrowLeft', shiftKey: true }), 'nav')?.action).toBe(
+      'collapse',
+    );
+    expect(resolveBinding(ev({ key: 'ArrowRight', shiftKey: true }), 'nav')?.action).toBe('expand');
+  });
+  it('既存キーは維持: ArrowUp=nav-up / Shift+ArrowUp=extend-up / Space=toggle-collapse', () => {
+    expect(resolveBinding(ev({ key: 'ArrowUp' }), 'nav')?.action).toBe('nav-up');
+    expect(resolveBinding(ev({ key: 'ArrowUp', shiftKey: true }), 'nav')?.action).toBe('extend-up');
+    expect(resolveBinding(ev({ key: ' ' }), 'nav')?.action).toBe('toggle-collapse');
+  });
+  it('Shift 無しの ArrowLeft/ArrowRight は親子ナビのまま', () => {
+    expect(resolveBinding(ev({ key: 'ArrowLeft' }), 'nav')?.action).toBe('nav-parent');
+    expect(resolveBinding(ev({ key: 'ArrowRight' }), 'nav')?.action).toBe('nav-child');
+  });
+});

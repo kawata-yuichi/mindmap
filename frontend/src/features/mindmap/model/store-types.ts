@@ -30,6 +30,8 @@ export interface MindmapState {
   indent: () => void;
   outdent: () => void;
   toggleCollapse: () => void;
+  collapse: () => void;
+  expand: () => void;
   extendUp: () => void;
   extendDown: () => void;
   undo: () => void;
