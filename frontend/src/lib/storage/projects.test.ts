@@ -1,7 +1,13 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
-  listProjects, getActiveId, setActiveId, loadProjectDoc,
-  createProject, saveProjectDoc, renameProject, deleteProject,
+  listProjects,
+  getActiveId,
+  setActiveId,
+  loadProjectDoc,
+  createProject,
+  saveProjectDoc,
+  renameProject,
+  deleteProject,
 } from './projects';
 import type { MindmapDoc } from '@/features/mindmap/model/types';
 
@@ -16,7 +22,9 @@ beforeEach(() => {
 });
 
 const docOf = (name: string): MindmapDoc => ({
-  version: 1, projectName: name, rootId: 'r',
+  version: 1,
+  projectName: name,
+  rootId: 'r',
   nodes: { r: { id: 'r', text: name, parentId: null, childrenIds: [], status: 'todo' } },
 });
 
@@ -29,8 +37,18 @@ describe('projects storage', () => {
   });
 
   it('createProject で索引と doc が保存される', () => {
-    const meta = createProject({ id: 'p1', name: 'A', doc: docOf('A'), now: '2026-01-01T00:00:00Z' });
-    expect(meta).toEqual({ id: 'p1', name: 'A', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' });
+    const meta = createProject({
+      id: 'p1',
+      name: 'A',
+      doc: docOf('A'),
+      now: '2026-01-01T00:00:00Z',
+    });
+    expect(meta).toEqual({
+      id: 'p1',
+      name: 'A',
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    });
     expect(listProjects().map((p) => p.id)).toEqual(['p1']);
     expect(loadProjectDoc('p1')?.projectName).toBe('A');
   });
