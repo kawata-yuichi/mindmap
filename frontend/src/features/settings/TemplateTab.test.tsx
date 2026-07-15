@@ -39,4 +39,33 @@ describe('TemplateTab', () => {
     await userEvent.click(screen.getByRole('button', { name: '保存' }));
     expect(getTemplate().length).toBe(DEFAULT_TEMPLATE.length);
   });
+
+  it('入れ子項目を編集すると正しいパスに反映される', async () => {
+    render(<TemplateTab />);
+    const inputs = screen.getAllByLabelText('項目テキスト');
+    // inputs: [0]=基本情報, [1]=目的, [2]=背景, [3]=スコープ, ...
+    await userEvent.clear(inputs[1]);
+    await userEvent.type(inputs[1], '目的(編集)');
+    await userEvent.click(screen.getByRole('button', { name: '保存' }));
+
+    const saved = getTemplate();
+    expect(saved[0].children![0].text).toBe('目的(編集)');
+    expect(saved[0].children![1].text).toBe('背景');
+    expect(saved[1].text).toBe('スコープ');
+  });
+
+  it('入れ子項目を削除するとその子だけが除去される', async () => {
+    render(<TemplateTab />);
+    const before = getTemplate()[0].children!.length;
+    const deleteButtons = screen.getAllByLabelText('削除');
+    // deleteButtons: [0]=基本情報, [1]=目的, [2]=背景, [3]=スコープ, ...
+    await userEvent.click(deleteButtons[1]);
+    await userEvent.click(screen.getByRole('button', { name: '保存' }));
+
+    const saved = getTemplate();
+    expect(saved[0].children!.length).toBe(before - 1);
+    expect(saved[0].children![0].text).toBe('背景');
+    expect(saved[0].text).toBe('基本情報');
+    expect(saved[1].text).toBe('スコープ');
+  });
 });
