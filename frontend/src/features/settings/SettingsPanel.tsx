@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { ProvidersTab } from './ProvidersTab';
 import { TemplateTab } from './TemplateTab';
+import { DataTab } from './DataTab';
 import styles from './SettingsPanel.module.css';
 
 type Tab = 'providers' | 'template' | 'data';
@@ -38,7 +39,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         <div className={styles.body}>
           {tab === 'providers' && <ProvidersTab />}
           {tab === 'template' && <TemplateTab />}
-          {tab === 'data' && <div>（データ入出力は Task 8 で実装）</div>}
+          {tab === 'data' && <DataTab />}
         </div>
       </div>
     </div>
