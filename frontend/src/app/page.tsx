@@ -58,10 +58,17 @@ export default function Page() {
       if (s.doc === lastDoc) return;
       lastDoc = s.doc;
       if (t) clearTimeout(t);
-      t = setTimeout(() => saveProjectDoc(activeId, s.doc, new Date().toISOString()), 500);
+      t = setTimeout(() => {
+        saveProjectDoc(activeId, s.doc, new Date().toISOString());
+        t = null;
+      }, 500);
     });
     return () => {
-      if (t) clearTimeout(t);
+      if (t) {
+        clearTimeout(t);
+        saveProjectDoc(activeId, useMindmapStore.getState().doc, new Date().toISOString());
+        t = null;
+      }
       unsub();
     };
   }, [ready, activeId]);
