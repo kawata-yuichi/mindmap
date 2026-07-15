@@ -24,11 +24,12 @@ const reset = () => {
 describe('ProjectSidebar', () => {
   beforeEach(reset);
 
-  it('プロジェクト一覧を表示し、＋新規で追加できる', async () => {
+  it('プロジェクト一覧を表示し、＋新規はダイアログ経由で追加できる', async () => {
     useProjectsStore.getState().create('A');
     render(<ProjectSidebar />);
     expect(screen.getByText('A')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '＋ 新規' }));
+    await userEvent.click(screen.getByRole('button', { name: '作成' }));
     expect(useProjectsStore.getState().projects.length).toBe(2);
   });
 

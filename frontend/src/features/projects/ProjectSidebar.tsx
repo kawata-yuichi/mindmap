@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useProjectsStore } from './projects-store';
+import { NewProjectDialog } from './NewProjectDialog';
 import { SettingsPanel } from '@/features/settings/SettingsPanel';
 import { IconDelete, IconEdit } from '@/components/ui/icons';
 import styles from './ProjectSidebar.module.css';
@@ -8,11 +9,11 @@ import styles from './ProjectSidebar.module.css';
 export function ProjectSidebar() {
   const projects = useProjectsStore((s) => s.projects);
   const activeId = useProjectsStore((s) => s.activeId);
-  const create = useProjectsStore((s) => s.create);
   const select = useProjectsStore((s) => s.select);
   const rename = useProjectsStore((s) => s.rename);
   const remove = useProjectsStore((s) => s.remove);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [newOpen, setNewOpen] = useState(false);
   // SSR/hydration 差異を避けるため永続化せず、初期は展開
   const [collapsed, setCollapsed] = useState(false);
 
@@ -69,7 +70,7 @@ export function ProjectSidebar() {
         <button
           className={styles.new}
           aria-label={collapsed ? '新規プロジェクト' : undefined}
-          onClick={() => create(`プロジェクト${projects.length + 1}`)}
+          onClick={() => setNewOpen(true)}
         >
           {collapsed ? '＋' : '＋ 新規'}
         </button>
@@ -81,6 +82,7 @@ export function ProjectSidebar() {
           {collapsed ? '⚙' : '⚙ 設定'}
         </button>
       </aside>
+      {newOpen && <NewProjectDialog onClose={() => setNewOpen(false)} />}
       {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
     </>
   );
