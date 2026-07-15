@@ -13,6 +13,7 @@ import {
 } from '@/lib/storage/templates';
 import { newId } from '@/lib/id';
 import { TemplateNodeList } from './TemplateNodeList';
+import { remapExpandedAfterRemove } from './expanded-paths';
 
 // 破壊的編集を避けるため常にディープコピーで扱う。
 const clone = (t: SeedNode[]): SeedNode[] => structuredClone(t);
@@ -105,6 +106,7 @@ export function TemplateTab() {
         expanded={expanded}
         onToggle={toggle}
         onChange={(next) => setTree([...next])}
+        onRemoved={(p) => setExpanded((prev) => remapExpandedAfterRemove(prev, p))}
       />
       <button onClick={() => setTree([...tree, { text: '新しいカテゴリ' }])}>＋カテゴリ追加</button>
       <div style={{ marginTop: 12 }}>

@@ -68,6 +68,31 @@ describe('TemplateTab', () => {
     expect(getTemplateNodes(DEFAULT_TEMPLATE_ID)).toHaveLength(DEFAULT_TEMPLATE.length);
   });
 
+  it('入れ子項目を削除するとその子だけが除去される', async () => {
+    render(<TemplateTab />);
+    await userEvent.click(screen.getAllByLabelText('展開')[0]);
+    // 展開後の削除ボタン順は項目テキストと同じDFS順。[1]=基本情報の第1子（目的）。
+    await userEvent.click(screen.getAllByLabelText('項目を削除')[1]);
+    await userEvent.click(screen.getByRole('button', { name: '保存' }));
+    const saved = getTemplateNodes(DEFAULT_TEMPLATE_ID)!;
+    expect(saved).toHaveLength(DEFAULT_TEMPLATE.length);
+    expect(saved[0].children).toHaveLength((DEFAULT_TEMPLATE[0].children?.length ?? 0) - 1);
+    expect(saved[0].children!.some((c) => c.text === '目的')).toBe(false);
+    expect(saved[0].children!.some((c) => c.text === '背景')).toBe(true);
+  });
+
+  it('展開中の行より前の行を削除しても展開位置がずれない（stale パス回帰）', async () => {
+    render(<TemplateTab />);
+    // top[1] を展開（先頭2トップは両方 children を持つため、展開ボタンの[1]がtop[1]に対応）。
+    await userEvent.click(screen.getAllByLabelText('展開')[1]);
+    // top[0] を削除。削除ボタンはDFS順のため、折りたたまれたtop[0]の行が先頭（[0]）。
+    await userEvent.click(screen.getAllByLabelText('項目を削除')[0]);
+    const expectedCount = DEFAULT_TEMPLATE.length - 1 + (DEFAULT_TEMPLATE[1].children?.length ?? 0);
+    expect(screen.getAllByLabelText('項目テキスト')).toHaveLength(expectedCount);
+    // 旧top[1]（スコープ）が正しく展開されたまま＝別の行が誤って展開されていない。
+    expect(screen.getByDisplayValue('含む')).toBeInTheDocument();
+  });
+
   it('複製で新規テンプレが作られ選択が切り替わり、既定ではリネーム/削除が無効', async () => {
     vi.spyOn(window, 'prompt').mockReturnValue('マイテンプレ');
     render(<TemplateTab />);

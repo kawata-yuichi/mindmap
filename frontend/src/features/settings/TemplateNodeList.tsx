@@ -8,17 +8,22 @@ interface Props {
   expanded: Set<string>;
   onToggle: (path: string) => void;
   onChange: (next: SeedNode[]) => void;
+  onRemoved: (path: string) => void; // 削除された行の絶対パスを親へ通知（展開状態の補正用）
 }
 
 // テンプレの再帰編集リスト。子を持つ行は ▸/▾ で折りたたみできる（初期は折りたたみ）。
-export function TemplateNodeList({ nodes, path, expanded, onToggle, onChange }: Props) {
+export function TemplateNodeList({ nodes, path, expanded, onToggle, onChange, onRemoved }: Props) {
+  const isTop = path === '';
   const update = (i: number, next: SeedNode) => {
     const copy = [...nodes];
     copy[i] = next;
     onChange(copy);
   };
-  const remove = (i: number) => onChange(nodes.filter((_, j) => j !== i));
-  const isTop = path === '';
+  const remove = (i: number) => {
+    const p = isTop ? String(i) : `${path}.${i}`;
+    onChange(nodes.filter((_, j) => j !== i));
+    onRemoved(p);
+  };
 
   return (
     <ul className={styles.list}>
@@ -65,6 +70,7 @@ export function TemplateNodeList({ nodes, path, expanded, onToggle, onChange }: 
                 expanded={expanded}
                 onToggle={onToggle}
                 onChange={(childNext) => update(i, { ...n, children: childNext })}
+                onRemoved={onRemoved}
               />
             )}
           </li>
