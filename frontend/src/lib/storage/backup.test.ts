@@ -41,4 +41,14 @@ describe('backup', () => {
   it('不正データは throw', () => {
     expect(() => importAll({ nope: true }, '2026-02-02T00:00:00Z')).toThrow();
   });
+
+  it('既存プロジェクトがある状態で importAll しても重複しない（upsert）', () => {
+    createProject({ id: 'p1', name: 'A', doc: docOf('A'), now: '2026-01-01T00:00:00Z' });
+    const b = exportAll();
+    // localStorage をクリアせず、既存 p1 がある状態で再取込する
+    importAll(b, '2026-03-03T00:00:00Z');
+    expect(listProjects().filter((p) => p.id === 'p1').length).toBe(1);
+    expect(listProjects().length).toBe(1);
+    expect(loadProjectDoc('p1')?.projectName).toBe('A');
+  });
 });

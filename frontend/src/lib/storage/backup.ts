@@ -1,7 +1,7 @@
 import type { MindmapDoc } from '@/features/mindmap/model/types';
 import { MindmapDocSchema } from '@/features/mindmap/model/schema';
 import type { ProjectMeta } from './projects';
-import { listProjects, loadProjectDoc, createProject, setActiveId } from './projects';
+import { listProjects, loadProjectDoc, createProject, deleteProject, setActiveId } from './projects';
 import type { SeedNode } from '@/features/seed/load-seed';
 import { getTemplate, setTemplate } from './template';
 
@@ -32,6 +32,7 @@ export function importAll(data: unknown, now: string): { imported: number } {
     const id = entry?.meta?.id;
     const name = entry?.meta?.name;
     if (!parsed.success || typeof id !== 'string' || typeof name !== 'string') continue;
+    deleteProject(id); // idempotent: removes any existing index entry + doc for this id
     createProject({ id, name, doc: parsed.data, now });
     if (!firstId) firstId = id;
     imported += 1;
