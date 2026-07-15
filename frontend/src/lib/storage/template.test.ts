@@ -1,0 +1,32 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { getTemplate, setTemplate, resetTemplate } from './template';
+import { DEFAULT_TEMPLATE } from '@/features/seed/load-seed';
+
+beforeEach(() => {
+  const store = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+    clear: () => store.clear(),
+  });
+});
+
+describe('template storage', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('未設定なら DEFAULT_TEMPLATE を返す', () => {
+    expect(getTemplate()).toEqual(DEFAULT_TEMPLATE);
+  });
+
+  it('setTemplate した内容を返す', () => {
+    setTemplate([{ text: 'X' }]);
+    expect(getTemplate()).toEqual([{ text: 'X' }]);
+  });
+
+  it('resetTemplate で既定へ戻る', () => {
+    setTemplate([{ text: 'X' }]);
+    resetTemplate();
+    expect(getTemplate()).toEqual(DEFAULT_TEMPLATE);
+  });
+});

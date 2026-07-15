@@ -6,7 +6,14 @@ export interface SeedNode {
   children?: SeedNode[];
 }
 
-export function loadSeed(projectName: string, idGen: () => string): MindmapDoc {
+// 同梱の既定テンプレ（15カテゴリ）。編集可能テンプレの初期値。
+export const DEFAULT_TEMPLATE: SeedNode[] = (seed as { children: SeedNode[] }).children;
+
+export function loadSeed(
+  projectName: string,
+  idGen: () => string,
+  template: SeedNode[] = DEFAULT_TEMPLATE,
+): MindmapDoc {
   const rootId = idGen();
   const nodes: Record<string, MindNode> = {
     [rootId]: { id: rootId, text: projectName, parentId: null, childrenIds: [], status: 'todo' },
@@ -19,6 +26,6 @@ export function loadSeed(projectName: string, idGen: () => string): MindmapDoc {
       if (s.children) build(id, s.children);
     }
   };
-  build(rootId, (seed as { children: SeedNode[] }).children);
+  build(rootId, template);
   return { version: 1, projectName, rootId, nodes };
 }
