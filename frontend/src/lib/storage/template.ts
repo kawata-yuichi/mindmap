@@ -5,7 +5,8 @@ import { readJSON, writeJSON, removeKey } from './local-store';
 const KEY = 'mindmap.template';
 
 export function getTemplate(): SeedNode[] {
-  return readJSON<SeedNode[]>(KEY) ?? structuredClone(DEFAULT_TEMPLATE);
+  const stored = readJSON<SeedNode[]>(KEY);
+  return Array.isArray(stored) ? stored : structuredClone(DEFAULT_TEMPLATE);
 }
 
 export function setTemplate(t: SeedNode[]): void {

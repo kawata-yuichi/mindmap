@@ -47,6 +47,12 @@ describe('projects storage', () => {
     expect(listProjects()[0].updatedAt).toBe('2026-02-02T00:00:00Z');
   });
 
+  it('saveProjectDoc は索引にない id では何もしない（孤児キー防止）', () => {
+    saveProjectDoc('ghost', docOf('G'), '2026-02-02T00:00:00Z');
+    expect(loadProjectDoc('ghost')).toBeNull();
+    expect(listProjects()).toEqual([]);
+  });
+
   it('renameProject で名前と updatedAt 更新', () => {
     createProject({ id: 'p1', name: 'A', doc: docOf('A'), now: '2026-01-01T00:00:00Z' });
     renameProject('p1', 'B', '2026-03-03T00:00:00Z');

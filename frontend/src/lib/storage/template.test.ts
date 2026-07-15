@@ -30,6 +30,11 @@ describe('template storage', () => {
     expect(getTemplate()).toEqual(DEFAULT_TEMPLATE);
   });
 
+  it('保存値が配列でない場合は DEFAULT_TEMPLATE を返す', () => {
+    localStorage.setItem('mindmap.template', JSON.stringify({ not: 'array' }));
+    expect(getTemplate()).toEqual(DEFAULT_TEMPLATE);
+  });
+
   it('getTemplate() の返り値を破壊的に変更しても既定は汚染されない', () => {
     const t = getTemplate();
     t.push({ text: 'MUT' });

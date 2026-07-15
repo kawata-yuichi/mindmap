@@ -4,6 +4,7 @@ import { MindmapEditor } from '@/features/mindmap/MindmapEditor';
 import { ProjectSidebar } from '@/features/projects/ProjectSidebar';
 import { ShortcutHint } from '@/features/shortcuts/ShortcutHint';
 import { useMindmapStore } from '@/features/mindmap/model/store';
+import { emptyDoc } from '@/features/mindmap/model/store-types';
 import { useProjectsStore } from '@/features/projects/projects-store';
 import { loadProjectDoc, saveProjectDoc, createProject, setActiveId } from '@/lib/storage/projects';
 import { loadSeed } from '@/features/seed/load-seed';
@@ -45,8 +46,7 @@ export default function Page() {
   // activeId が決まったら、その doc を mindmap store にロード
   useEffect(() => {
     if (!ready || !activeId) return;
-    const doc = loadProjectDoc(activeId);
-    if (doc) loadDoc(doc);
+    loadDoc(loadProjectDoc(activeId) ?? emptyDoc);
   }, [ready, activeId, loadDoc]);
 
   // mindmap doc の変更を active プロジェクトへ自動保存（デバウンス）

@@ -54,8 +54,10 @@ export function createProject(input: {
 }
 
 export function saveProjectDoc(id: string, doc: MindmapDoc, now: string): void {
+  const list = listProjects();
+  if (!list.some((p) => p.id === id)) return;
   writeJSON(docKey(id), doc);
-  writeIndex(listProjects().map((p) => (p.id === id ? { ...p, updatedAt: now } : p)));
+  writeIndex(list.map((p) => (p.id === id ? { ...p, updatedAt: now } : p)));
 }
 
 export function renameProject(id: string, name: string, now: string): void {
