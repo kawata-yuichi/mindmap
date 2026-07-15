@@ -62,7 +62,7 @@ export function NodeCard({
           onBlur={() => commitEdit(text)}
         />
       ) : (
-        <span>
+        <span className={styles.label}>
           {data.collapsed && data.hasChildren ? '▸ ' : ''}
           {data.label}
         </span>
