@@ -29,4 +29,11 @@ describe('template storage', () => {
     resetTemplate();
     expect(getTemplate()).toEqual(DEFAULT_TEMPLATE);
   });
+
+  it('getTemplate() の返り値を破壊的に変更しても既定は汚染されない', () => {
+    const t = getTemplate();
+    t.push({ text: 'MUT' });
+    expect(getTemplate()).toEqual(DEFAULT_TEMPLATE); // 2回目も汚染されていない
+    expect(getTemplate().some((n) => n.text === 'MUT')).toBe(false);
+  });
 });
