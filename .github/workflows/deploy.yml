@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ github.event_name == 'push' && 'dev' || inputs.environment }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # TODO(プロジェクト開始時): ホスティング先決定後にデプロイ手順を実装する
       # 例) Cloud Run: gcloud run deploy / Vercel: vercel deploy --prod
       - name: placeholder
